@@ -4,7 +4,7 @@ import {useSelector} from 'react-redux';
 import {useNavigation} from '@react-navigation/native';
 import {useTranslation} from 'react-i18next';
 import {Text as TText, useTheme, XStack, YStack} from 'tamagui';
-import {Bell, ChevronRight, Copy, Info, Menu, Settings} from '@tamagui/lucide-icons';
+import {Bell, ChevronRight, ChevronLeft, Copy, Info, Menu, Settings} from '@tamagui/lucide-icons';
 import Clipboard from '@react-native-clipboard/clipboard';
 
 import AppSheet from '@/shared/ui/AppSheet';
@@ -42,17 +42,18 @@ const ActionSheetOptions = React.memo(
     setLoading: any;
     showToast: any;
   }) => {
-    const {t} = useTranslation(['main']);
+    const {t, i18n} = useTranslation(['main']);
+    const ForwardIcon = i18n.dir() === 'rtl' ? ChevronLeft : ChevronRight;
     const theme = useTheme();
 
     const handleEidCopy = useCallback(() => {
       if (DeviceState.eid) {
         Clipboard.setString(DeviceState.eid);
         if (Platform.OS === 'android') {
-          ToastAndroid.show('EID Copied', ToastAndroid.SHORT);
+          ToastAndroid.show(t('main:copied'), ToastAndroid.SHORT);
         }
       }
-    }, [DeviceState.eid]);
+    }, [DeviceState.eid, t]);
 
     const handleOpenSTK = useCallback(() => {
       OMAPIBridge.openSTK(adapter.device.deviceName);
@@ -68,10 +69,10 @@ const ActionSheetOptions = React.memo(
 
     const handleSendNotifications = useCallback(async () => {
       makeLoading(setLoading, async () => {
-        showToast('Refreshing Notifications...', 'success');
+        showToast(t('main:notifications_refreshing'), 'success');
         await adapter.processNotifications('');
       });
-    }, [setLoading, adapter, showToast]);
+    }, [setLoading, adapter, showToast, t]);
 
     const options = useMemo(
       () => [
@@ -85,7 +86,7 @@ const ActionSheetOptions = React.memo(
               },
             ]
           : []),
-        {label: 'EUICC Info', icon: Info, onPress: handleEuiccInfo},
+        {label: t('main:euiccInfo_euiccinfo'), icon: Info, onPress: handleEuiccInfo},
         {label: t('main:manage_notifications'), icon: Settings, onPress: handleManageNotifications},
         {label: t('main:notifications_send'), icon: Bell, onPress: handleSendNotifications},
       ],
@@ -101,7 +102,7 @@ const ActionSheetOptions = React.memo(
     );
 
     return (
-      <AppSheet open={euiccMenu} onOpenChange={setEuiccMenu} title="eUICC Management">
+      <AppSheet open={euiccMenu} onOpenChange={setEuiccMenu} title={t('main:euicc_manage')}>
         <YStack gap={8} paddingBottom={20}>
           <YStack
             backgroundColor="$surfaceSpecial"
@@ -114,7 +115,7 @@ const ActionSheetOptions = React.memo(
               textTransform="uppercase"
               letterSpacing={1}
               marginBottom={4}>
-              Current EID
+              {t('main:current_eid')}
             </TText>
             <TText
               color="$textDefault"
@@ -149,7 +150,7 @@ const ActionSheetOptions = React.memo(
                 <TText color="$textDefault" fontSize={fontSize.md} flex={1}>
                   {opt.label}
                 </TText>
-                <ChevronRight size={iconSize.sm} color="$color6" />
+                <ForwardIcon size={iconSize.sm} color="$color6" />
               </XStack>
             </TouchableOpacity>
           ))}

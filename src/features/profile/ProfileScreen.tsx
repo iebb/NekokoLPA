@@ -48,7 +48,7 @@ function MetadataRow({
               flex={1}
               numberOfLines={1}
               style={{textAlign: 'right'}}>
-              {value || '[empty]'}
+              {value || '—'}
             </TText>
             {flag && <Image style={{width: 18, height: 18}} source={flag} />}
             {value && <Copy size={12} color={theme.color6?.val} />}
@@ -138,7 +138,7 @@ function Profile({route, navigation}: RootScreenProps<'Profile'>) {
   const handleCopy = (value: string) => {
     if (Platform.OS === 'android' && value) {
       Clipboard.setString(value);
-      ToastAndroid.show('Copied', ToastAndroid.SHORT);
+      ToastAndroid.show(t('main:copied'), ToastAndroid.SHORT);
     }
   };
 
@@ -182,7 +182,7 @@ function Profile({route, navigation}: RootScreenProps<'Profile'>) {
               }}
               backgroundColor="$btnBackground">
               <TText color={theme.background?.val} fontSize={fontSize.md}>
-                Save
+                {t('main:save')}
               </TText>
             </TButton>
           </XStack>
@@ -202,7 +202,7 @@ function Profile({route, navigation}: RootScreenProps<'Profile'>) {
                 onPress={() => {
                   if (nickname && Platform.OS === 'android') {
                     Clipboard.setString(nickname);
-                    ToastAndroid.show('Copied', ToastAndroid.SHORT);
+                    ToastAndroid.show(t('main:copied'), ToastAndroid.SHORT);
                   }
                 }}>
                 <TText
@@ -425,7 +425,9 @@ function Profile({route, navigation}: RootScreenProps<'Profile'>) {
             {!!metadata.profileClass && (
               <MetadataRow
                 label={t('main:profile_class')}
-                value={metadata.profileClass}
+                value={t(`main:profile_class_${metadata.profileClass}`, {
+                  defaultValue: metadata.profileClass,
+                })}
                 theme={theme}
                 onCopy={handleCopy}
               />

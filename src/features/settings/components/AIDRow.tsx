@@ -16,12 +16,13 @@ import {
   setAIDsToGsmaOnly,
 } from '@/shared/utils/aid';
 import DraggableFlatList from 'react-native-draggable-flatlist';
-import {Trash2, ChevronRight} from '@tamagui/lucide-icons';
+import {Trash2, ChevronRight, ChevronLeft} from '@tamagui/lucide-icons';
 import type {SettingRow} from '@/features/settings/types';
 import {fontSize, iconSize, radius} from '@/shared/theme/tokens';
 
 const AIDRow = React.memo(function AIDRow({row}: {row: SettingRow}) {
-  const {t} = useTranslation(['main']);
+  const {t, i18n} = useTranslation(['main']);
+  const ForwardIcon = i18n.dir() === 'rtl' ? ChevronLeft : ChevronRight;
   const [open, setOpen] = useState(false);
   const theme = useTheme();
 
@@ -73,7 +74,7 @@ const AIDRow = React.memo(function AIDRow({row}: {row: SettingRow}) {
         <TText color="$color6" fontSize={fontSize.md}>
           {t('main:settings_aid_count', {count: aidCount})}
         </TText>
-        <ChevronRight size={iconSize.sm} color={theme.color9?.val} />
+        <ForwardIcon size={iconSize.sm} color={theme.color9?.val} />
       </XStack>
 
       {open && (
@@ -82,7 +83,7 @@ const AIDRow = React.memo(function AIDRow({row}: {row: SettingRow}) {
             {/* Input Section */}
             <YStack gap={8} marginBottom={16}>
               <TText color="$color6" fontSize={fontSize.sm} marginLeft={4}>
-                Add New AID
+                {t('main:settings_aid_new')}
               </TText>
               <XStack gap={10}>
                 <Input
@@ -108,7 +109,7 @@ const AIDRow = React.memo(function AIDRow({row}: {row: SettingRow}) {
                   opacity={inputValid ? 1 : 0.5}
                   pressStyle={{opacity: 0.8}}>
                   <TText color="$background" fontWeight="600">
-                    Add
+                    {t('main:settings_aid_add')}
                   </TText>
                 </Button>
               </XStack>
@@ -172,10 +173,10 @@ const AIDRow = React.memo(function AIDRow({row}: {row: SettingRow}) {
                   borderWidth={1}
                   borderColor="$color6">
                   <TText color="$color6" fontSize={fontSize.md}>
-                    No AIDs configured
+                    {t('main:settings_aid_empty')}
                   </TText>
                   <TText color="$color8" fontSize={fontSize.sm} marginTop={4}>
-                    Add one or use a preset
+                    {t('main:settings_aid_hint')}
                   </TText>
                 </YStack>
               )}
@@ -184,12 +185,12 @@ const AIDRow = React.memo(function AIDRow({row}: {row: SettingRow}) {
             {/* Presets Section */}
             <YStack gap={10}>
               <TText color="$color6" fontSize={fontSize.sm} marginLeft={4}>
-                Quick Presets
+                {t('main:settings_aid_presets')}
               </TText>
               <XStack flexWrap="wrap" gap={8}>
                 {[
-                  {label: 'Default', onPress: onResetPreset},
-                  {label: 'GSMA Only', onPress: onGsmaOnly},
+                  {label: t('main:settings_aid_default'), onPress: onResetPreset},
+                  {label: t('main:settings_aid_gsma'), onPress: onGsmaOnly},
                   {label: 'eSTK (00)', onPress: onEstkSe0},
                   {label: 'eSTK (01)', onPress: onEstkSe1},
                 ].map((preset, i) => (

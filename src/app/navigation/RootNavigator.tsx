@@ -1,3 +1,4 @@
+import {useTranslation} from 'react-i18next';
 import {createStackNavigator, TransitionPresets} from '@react-navigation/stack';
 import {
   NavigationContainer,
@@ -71,6 +72,7 @@ function StackNavigator() {
   );
 }
 function ApplicationNavigator() {
+  const {i18n} = useTranslation();
   const tamaguiTheme = useTheme();
   const navigationRef = React.createRef<NavigationContainerRef<RootStackParamList>>();
 
@@ -94,7 +96,7 @@ function ApplicationNavigator() {
 
   return (
     <SafeAreaProvider style={{backgroundColor: tamaguiTheme.background?.val}}>
-      <NavigationContainer theme={navTheme} ref={navigationRef}>
+      <NavigationContainer direction={i18n.dir()} theme={navTheme} ref={navigationRef}>
         <ToastProvider>
           <LoadingProvider>
             <StackNavigator />

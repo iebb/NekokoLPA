@@ -17,9 +17,8 @@ import {
   Image as ImageIcon,
 } from '@tamagui/lucide-icons';
 import {isSimplifiedMode} from '@/shared/config/features';
-import {preferences} from '@/shared/storage';
+import {languages} from '@/i18n/resources';
 import {useColorScheme, type ThemePreference} from '@/app/providers/ThemeProvider';
-import i18next from 'i18next';
 import PickerRow from '@/features/settings/components/PickerRow';
 import SelectRow from '@/features/settings/components/SelectRow';
 import AIDRow from '@/features/settings/components/AIDRow';
@@ -103,7 +102,7 @@ const ABOUT_LINKS = [
 ];
 
 export default function Settings(_props: RootScreenProps<'Settings'>) {
-  const {t} = useTranslation(['main']);
+  const {t, i18n} = useTranslation(['main']);
   const theme = useTheme();
   const {setTheme} = useColorScheme();
 
@@ -113,12 +112,10 @@ export default function Settings(_props: RootScreenProps<'Settings'>) {
     {
       key: 'language',
       icon: Languages,
-      options: ['en', 'ja', 'ko', 'zh', 'es', 'ru', 'ar'],
-      defaultValue: 'en',
+      options: languages,
       type: 'select',
       onChange: (value: string) => {
-        preferences.set('language', value);
-        void i18next.changeLanguage(value);
+        void i18n.changeLanguage(value);
       },
     },
     {

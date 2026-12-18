@@ -22,10 +22,10 @@ import {group, isRedactMode, maskIccid} from '@/shared/utils/redact';
 
 /** GSMA profile-management operation bit flags, as reported by the card. */
 const OPERATION_LABELS: Record<number, string> = {
-  0x10: 'delete',
-  0x20: 'disable',
-  0x40: 'enable',
-  0x80: 'install',
+  0x10: 'main:operation_delete',
+  0x20: 'main:profile_ui_disable',
+  0x40: 'main:profile_ui_enable',
+  0x80: 'main:operation_install',
 };
 
 function Notifications({route}: RootScreenProps<'Notifications'>) {
@@ -57,7 +57,7 @@ function Notifications({route}: RootScreenProps<'Notifications'>) {
       ? parseMetadataOnly(metadata)
       : {name: 'unknown', country: 'WW'};
 
-    const type = OPERATION_LABELS[row.profileManagementOperation] ?? 'download';
+    const operation = OPERATION_LABELS[row.profileManagementOperation] ?? 'main:profile_ui_download';
 
     const renderLeft = () => (
       <TouchableOpacity
@@ -136,8 +136,8 @@ function Notifications({route}: RootScreenProps<'Notifications'>) {
                 />
                 <YStack flex={1} minWidth={0} gap={5}>
                   <XStack alignItems="center" gap={8}>
-                    <Pill tone={type.toLowerCase() === 'delete' ? 'danger' : 'neutral'}>
-                      {type}
+                    <Pill tone={row.profileManagementOperation === 0x10 ? 'danger' : 'neutral'}>
+                      {t(operation)}
                     </Pill>
                     <Text
                       color="$textDefault"

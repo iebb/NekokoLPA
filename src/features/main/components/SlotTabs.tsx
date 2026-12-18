@@ -1,3 +1,4 @@
+import {useTranslation} from 'react-i18next';
 import React from 'react';
 import {ScrollView, TouchableOpacity} from 'react-native';
 import {Text as TText, useTheme, XStack, YStack} from 'tamagui';
@@ -36,17 +37,18 @@ export default function SlotTabs({
   bluetoothActive?: boolean;
   emptyLabel: string;
 }) {
+  const {t} = useTranslation(['main']);
   const theme = useTheme();
   const scrolls = tabs.length > 3;
 
-  const tab = (t: SlotTab) => {
-    const active = t.key === selected;
+  const tab = (item: SlotTab) => {
+    const active = item.key === selected;
     return (
       <TouchableOpacity
-        key={t.key}
+        key={item.key}
         accessibilityRole="tab"
         accessibilityState={{selected: active}}
-        onPress={() => onSelect(t.key)}
+        onPress={() => onSelect(item.key)}
         style={{
           flex: scrolls ? undefined : 1,
           maxWidth: scrolls ? 150 : undefined,
@@ -62,7 +64,7 @@ export default function SlotTabs({
           color={active ? '$primaryColor' : '$color9'}
           fontSize={fontSize.lg}
           fontWeight={(active ? '600' : '500') as any}>
-          {t.label}
+          {item.label}
         </TText>
       </TouchableOpacity>
     );
@@ -89,14 +91,14 @@ export default function SlotTabs({
       {onBluetooth && (
         <TouchableOpacity
           accessibilityRole="button"
-          accessibilityLabel="Bluetooth readers"
+          accessibilityLabel={t('main:bluetooth_readers')}
           onPress={onBluetooth}
           style={{
             width: 58,
             alignItems: 'center',
             justifyContent: 'center',
-            borderLeftWidth: 1,
-            borderLeftColor: theme.borderColor?.val,
+            borderStartWidth: 1,
+            borderStartColor: theme.borderColor?.val,
           }}>
           <Bluetooth
             size={iconSize.md}

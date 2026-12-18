@@ -15,13 +15,6 @@ import {fontSize} from '@/shared/theme/tokens';
 /**
  * Footer links: buy a device, buy eSIM data, and the source repository.
  *
- * These sat behind the side menu, which is gone, and as large underlined
- * accent text, which made a secondary link the loudest thing under an empty
- * list. They are footnotes to the profile list now — grey, lower-case, laid
- * out in a row — so they are findable without competing with the profiles.
- * They stay secondary through colour and case, not through size: set small
- * enough to be unreadable they stop being links anyone can use.
- *
  * The eSIM-data link and the GitHub link are per-variant, hence the guards.
  */
 export default function PurchaseLinks({topMargin = 24}: {topMargin?: number}) {
@@ -32,11 +25,12 @@ export default function PurchaseLinks({topMargin = 24}: {topMargin?: number}) {
   const link = (label: string, onPress: () => void) => (
     <TText
       key={label}
-      color="$color9"
-      fontSize={fontSize.lg}
+      accessibilityRole="link"
+      color="$color6"
+      fontSize={fontSize.md}
       textDecorationLine="underline"
       onPress={onPress}>
-      {label.toLowerCase()}
+      {label}
     </TText>
   );
 

@@ -31,7 +31,7 @@ export default function MetadataView({metadata}: {metadata?: ProfileMetadataMap}
           onPress={() => {
             if (metadata.profileName) {
               Clipboard.setString(metadata.profileName);
-              ToastAndroid.show('Copied', ToastAndroid.SHORT);
+              ToastAndroid.show(t('main:copied'), ToastAndroid.SHORT);
             }
           }}>
           <Text color="$textDefault" style={{flexGrow: 1}}>
@@ -47,7 +47,7 @@ export default function MetadataView({metadata}: {metadata?: ProfileMetadataMap}
           onPress={() => {
             if (metadata.serviceProviderName) {
               Clipboard.setString(metadata.serviceProviderName);
-              ToastAndroid.show('Copied', ToastAndroid.SHORT);
+              ToastAndroid.show(t('main:copied'), ToastAndroid.SHORT);
             }
           }}>
           <Text color="$textDefault" style={{flexGrow: 1}}>
@@ -63,7 +63,7 @@ export default function MetadataView({metadata}: {metadata?: ProfileMetadataMap}
           onPress={() => {
             if (readableMccMnc) {
               Clipboard.setString(readableMccMnc);
-              ToastAndroid.show('Copied', ToastAndroid.SHORT);
+              ToastAndroid.show(t('main:copied'), ToastAndroid.SHORT);
             }
           }}>
           <Text color="$textDefault" style={{flexGrow: 1}}>
@@ -82,7 +82,7 @@ export default function MetadataView({metadata}: {metadata?: ProfileMetadataMap}
               onPress={() => {
                 if (resolvedMccMnc.Country) {
                   Clipboard.setString(resolvedMccMnc.Country);
-                  ToastAndroid.show('Copied', ToastAndroid.SHORT);
+                  ToastAndroid.show(t('main:copied'), ToastAndroid.SHORT);
                 }
               }}>
               <Image
@@ -103,7 +103,7 @@ export default function MetadataView({metadata}: {metadata?: ProfileMetadataMap}
                 onPress={() => {
                   if (resolvedMccMnc.Operator) {
                     Clipboard.setString(resolvedMccMnc.Operator);
-                    ToastAndroid.show('Copied', ToastAndroid.SHORT);
+                    ToastAndroid.show(t('main:copied'), ToastAndroid.SHORT);
                   }
                 }}>
                 <Text color="$textDefault" style={{flexGrow: 1}}>
@@ -121,7 +121,7 @@ export default function MetadataView({metadata}: {metadata?: ProfileMetadataMap}
                 onPress={() => {
                   if (resolvedMccMnc.Brand) {
                     Clipboard.setString(resolvedMccMnc.Brand);
-                    ToastAndroid.show('Copied', ToastAndroid.SHORT);
+                    ToastAndroid.show(t('main:copied'), ToastAndroid.SHORT);
                   }
                 }}>
                 <Text color="$textDefault" style={{flexGrow: 1}}>
@@ -140,7 +140,7 @@ export default function MetadataView({metadata}: {metadata?: ProfileMetadataMap}
           onPress={() => {
             if (metadata.iccid) {
               Clipboard.setString(metadata.iccid);
-              ToastAndroid.show('Copied', ToastAndroid.SHORT);
+              ToastAndroid.show(t('main:copied'), ToastAndroid.SHORT);
             }
           }}>
           <Text color="$textDefault" style={{flexGrow: 1}}>

@@ -1,7 +1,7 @@
 import React, {PropsWithChildren, ReactNode} from 'react';
 import {TouchableOpacity} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
-import {ChevronLeft} from '@tamagui/lucide-icons';
+import {ChevronLeft, ChevronRight} from '@tamagui/lucide-icons';
 import {Text as TText, useTheme, XStack} from 'tamagui';
 import {useTranslation} from 'react-i18next';
 
@@ -33,7 +33,8 @@ export default function Screen({
 }: ScreenProps) {
   const navigation = useNavigation<any>();
   const theme = useTheme();
-  const {t} = useTranslation(['main']);
+  const {t, i18n} = useTranslation(['main']);
+  const BackIcon = i18n.dir() === 'rtl' ? ChevronRight : ChevronLeft;
 
   // Every pushed screen gets a back affordance from here rather than each
   // screen adding its own: on Android the hardware button made the omission
@@ -50,7 +51,7 @@ export default function Screen({
           onPress={() => navigation.goBack()}
           style={{alignSelf: 'flex-start', paddingLeft: 12, paddingRight: 16, paddingVertical: 10}}>
           <XStack alignItems="center" gap={2}>
-            <ChevronLeft size={iconSize.md} color={theme.primaryColor?.val as string} />
+            <BackIcon size={iconSize.md} color={theme.primaryColor?.val as string} />
             <TText color="$primaryColor" fontSize={fontSize.lg}>
               {t('main:back')}
             </TText>

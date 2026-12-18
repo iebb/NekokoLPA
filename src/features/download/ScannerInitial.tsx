@@ -29,6 +29,7 @@ import {useTranslation} from 'react-i18next';
 import {makeLoading} from '@/shared/utils/loading';
 import {LPACode} from '@/shared/utils/lpaRegex';
 import {launchImageLibrary} from 'react-native-image-picker';
+import type {ProgressUpdate} from '@/lpa/types/euicc';
 import {Adapters} from '@/lpa/adapters/registry';
 import {useSelector} from 'react-redux';
 import {selectDeviceState} from '@/store';
@@ -103,28 +104,33 @@ export function ScannerInitial({appLink, deviceId, finishAuthenticate}: any) {
 
   const size = Math.max(0, Math.min(250, width - 50));
 
+  const showProgress = ({message, progress, total}: ProgressUpdate) => {
+    setLoading(
+      t(`main:progress_${message}`, {
+        progress,
+        total,
+        defaultValue: t('main:profile_loading_validating_profile'),
+      }),
+    );
+  };
+
   const handleDiscovery = async () => {
     await makeLoading(setLoading, async () => {
-      const authenticateResult = await adapter.smdsDiscovery((e: any) =>
-        setLoading(
-          (t(`main:progress_${e.message}`, e) as string) ??
-            t('main:profile_loading_validating_profile'),
-        ),
-      );
+      const authenticateResult = await adapter.smdsDiscovery(showProgress);
 
       setTimeout(() => {
         if (authenticateResult.success) {
           if (authenticateResult.smdp_list.length === 1) {
             setSmdp(authenticateResult.smdp_list[0]);
-            showToast('SM-DP Discovered.', 'success');
+            showToast(t('main:scanner_found'), 'success');
           } else if (authenticateResult.smdp_list.length === 0) {
-            showToast('Discovered nothing.', 'success');
+            showToast(t('main:scanner_no_servers'), 'success');
           } else {
             setSmdp(authenticateResult.smdp_list[0]);
-            showToast('Multiple SM-DPs has been discovered.', 'success');
+            showToast(t('main:scanner_multiple'), 'success');
           }
         } else {
-          showToast('Failed to discover SM-DPs.', 'error');
+          showToast(t('main:scanner_discovery_failed'), 'error');
         }
       }, 100);
     });
@@ -182,7 +188,7 @@ export function ScannerInitial({appLink, deviceId, finishAuthenticate}: any) {
                     onPress={() => setShowCamera(true)}
                   />
                   <TText color="$color6" fontSize={fontSize.sm}>
-                    Camera
+                    {t('main:scanner_camera')}
                   </TText>
                 </YStack>
                 {imageScanningAvailable && (
@@ -207,11 +213,11 @@ export function ScannerInitial({appLink, deviceId, finishAuthenticate}: any) {
                                   if (text) {
                                     processLPACode(text);
                                   } else {
-                                    showToast('No QR code found in image.', 'error');
+                                    showToast(t('main:scanner_no_qr'), 'error');
                                   }
                                 } catch (e) {
                                   console.error('Failed to decode image', e);
-                                  showToast('Could not read that image.', 'error');
+                                  showToast(t('main:scanner_image_error'), 'error');
                                 }
                               })();
                             }
@@ -220,7 +226,7 @@ export function ScannerInitial({appLink, deviceId, finishAuthenticate}: any) {
                       }}
                     />
                     <TText color="$color6" fontSize={fontSize.sm}>
-                      Gallery
+                      {t('main:scanner_gallery')}
                     </TText>
                   </YStack>
                 )}
@@ -237,20 +243,20 @@ export function ScannerInitial({appLink, deviceId, finishAuthenticate}: any) {
                         if (text && text.trim().length > 0) {
                           if (text.includes('$')) {
                             processLPACode(text);
-                            showToast('Pasted from clipboard.', 'success');
+                            showToast(t('main:scanner_pasted'), 'success');
                           } else {
-                            showToast('No valid LPA string found.', 'success');
+                            showToast(t('main:scanner_invalid'), 'error');
                           }
                         } else {
-                          showToast('Clipboard is empty.', 'error');
+                          showToast(t('main:scanner_empty'), 'error');
                         }
                       } catch (e) {
-                        console.error('Failed to read clipboard', e);
+                        showToast(t('main:scanner_clipboard_error'), 'error');
                       }
                     }}
                   />
                   <TText color="$color6" fontSize={fontSize.sm}>
-                    Paste
+                    {t('main:scanner_paste')}
                   </TText>
                 </YStack>
                 <YStack gap={6} alignItems="center" justifyContent="center">
@@ -263,7 +269,7 @@ export function ScannerInitial({appLink, deviceId, finishAuthenticate}: any) {
                     onPress={handleDiscovery}
                   />
                   <TText color="$color6" fontSize={fontSize.sm}>
-                    Discover
+                    {t('main:scanner_discover')}
                   </TText>
                 </YStack>
               </XStack>
@@ -289,7 +295,7 @@ export function ScannerInitial({appLink, deviceId, finishAuthenticate}: any) {
             <YStack gap={8}>
               <View>
                 <Input
-                  placeholder="SM-DP+ address"
+                  placeholder={t('main:scanner_address')}
                   value={smdp}
                   onChangeText={c => (c.includes('$') ? processLPACode(c) : setSmdp(c.trim()))}
                   backgroundColor="$background"
@@ -303,7 +309,7 @@ export function ScannerInitial({appLink, deviceId, finishAuthenticate}: any) {
             {/* Matching ID */}
             <YStack gap={8}>
               <Input
-                placeholder="Matching ID (optional)"
+                placeholder={t('main:scanner_matching_id')}
                 value={acToken}
                 onChangeText={c => (c.includes('$') ? processLPACode(c) : setAcToken(c))}
                 borderWidth={1}
@@ -318,7 +324,7 @@ export function ScannerInitial({appLink, deviceId, finishAuthenticate}: any) {
             {/* IMEI */}
             <YStack gap={8}>
               <Input
-                placeholder="IMEI (optional)"
+                placeholder={t('main:scanner_imei')}
                 value={imei}
                 onChangeText={c => setImei(c)}
                 borderWidth={1}
@@ -349,11 +355,7 @@ export function ScannerInitial({appLink, deviceId, finishAuthenticate}: any) {
                 const authenticateResult = await adapter.authenticateProfile(
                   smdp,
                   acToken,
-                  (e: any) =>
-                    setLoading(
-                      (t(`main:progress_${e.message}`, e) as string) ??
-                        t('main:profile_loading_validating_profile'),
-                    ),
+                  showProgress,
                   imei.length === 15 ? imei : '356303455555555',
                 );
                 finishAuthenticate({

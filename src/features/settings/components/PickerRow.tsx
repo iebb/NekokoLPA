@@ -73,7 +73,7 @@ function Swatch({
           {selected ? <Check size={iconSize.md} color="#ffffff" /> : null}
         </YStack>
       </TouchableOpacity>
-      <TText color="$color6" fontSize={fontSize.xs} numberOfLines={1}>
+      <TText color="$color6" fontSize={fontSize.xs} textAlign="center">
         {label}
       </TText>
     </YStack>
@@ -116,14 +116,18 @@ const PickerRow = React.memo(function PickerRow({row}: {row: SettingRow}) {
   const myColor = materialYouColor();
   const isMaterialYou = value === MATERIAL_YOU;
   const swatchColor = isMaterialYou ? myColor : value;
+  const colorLabel = (name: string) => t(`main:color_${name.toLowerCase()}`);
+  const selectedPreset = PRESET_COLORS.find(c => c.value.toLowerCase() === value.toLowerCase());
   const label = isMaterialYou
     ? 'Material You'
-    : PRESET_COLORS.find(c => c.value.toLowerCase() === value.toLowerCase())?.label ?? value;
+    : selectedPreset
+    ? colorLabel(selectedPreset.label)
+    : value;
 
   const swatches: {color: string; label: string; selected: boolean; next: string}[] = [
     ...PRESET_COLORS.map(preset => ({
       color: preset.value,
-      label: preset.label,
+      label: colorLabel(preset.label),
       selected: !isMaterialYou && value.toLowerCase() === preset.value.toLowerCase(),
       next: preset.value,
     })),
@@ -138,7 +142,7 @@ const PickerRow = React.memo(function PickerRow({row}: {row: SettingRow}) {
   }
   // Keep an unrecognised stored colour selectable rather than dropping it.
   if (!isMaterialYou && !isPresetColor(value)) {
-    swatches.push({color: value, label: 'Current', selected: true, next: value});
+    swatches.push({color: value, label: t('main:color_current'), selected: true, next: value});
   }
   const rows = chunk(swatches, COLUMNS);
 

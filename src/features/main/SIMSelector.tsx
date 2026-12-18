@@ -105,7 +105,7 @@ export default function SIMSelector() {
               key: name,
               label: Adapters[name].device.available
                 ? Adapters[name].device.displayName
-                : `${Adapters[name].device.displayName} · unavailable`,
+                : t('main:reader_unavailable', {name: Adapters[name].device.displayName}),
             }))}
             selected={currentTab ?? ''}
             onSelect={setCurrentTab}
@@ -156,7 +156,7 @@ export default function SIMSelector() {
                               textAlign="center"
                               key={s}
                               onPress={() => {
-                                ToastAndroid.show(`ARA-M ${s} Copied`, ToastAndroid.SHORT);
+                                ToastAndroid.show(t('main:copied'), ToastAndroid.SHORT);
                                 Clipboard.setString(s);
                               }}>
                               {s}

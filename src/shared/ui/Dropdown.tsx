@@ -1,3 +1,4 @@
+import {useTranslation} from 'react-i18next';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   Modal,
@@ -58,6 +59,7 @@ export default function Dropdown({
   /** The row that opens the menu. Rendered in place and used as the anchor. */
   children: React.ReactNode;
 }) {
+  const {i18n} = useTranslation();
   const theme = useTheme();
   const triggerRef = useRef<React.ComponentRef<typeof View>>(null);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
@@ -120,7 +122,7 @@ export default function Dropdown({
               left={Math.max(
                 insets.left + EDGE_MARGIN,
                 Math.min(
-                  anchor.x + anchor.width - menuWidth,
+                  i18n.dir() === 'rtl' ? anchor.x : anchor.x + anchor.width - menuWidth,
                   window.width - insets.right - menuWidth - EDGE_MARGIN,
                 ),
               )}
@@ -134,6 +136,7 @@ export default function Dropdown({
               borderColor="$borderColor"
               overflow="hidden"
               style={{
+                direction: i18n.dir(),
                 shadowColor: '#000',
                 shadowOpacity: 0.34,
                 shadowRadius: 28,

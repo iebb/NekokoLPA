@@ -1,3 +1,4 @@
+import {useTranslation} from 'react-i18next';
 import {Text as TText, YStack, XStack} from 'tamagui';
 import React from 'react';
 import {RemoteError} from '@/lpa/types/profile';
@@ -5,6 +6,7 @@ import {AlertCircle, Code, Info} from '@tamagui/lucide-icons';
 import {fontSize} from '@/shared/theme/tokens';
 
 export default function RemoteErrorView({remoteError}: {remoteError?: RemoteError}) {
+  const {t} = useTranslation(['main']);
   if (!remoteError) return null;
 
   return (
@@ -14,7 +16,7 @@ export default function RemoteErrorView({remoteError}: {remoteError?: RemoteErro
           <XStack gap={8} alignItems="center">
             <AlertCircle size={18} color="$backgroundDangerHeavy" />
             <TText color="$textDefault" fontSize={fontSize.lg} fontWeight={'600' as any}>
-              Error Message
+              {t('main:error_message')}
             </TText>
           </XStack>
           <TText color="$textDefault" fontSize={fontSize.md} paddingLeft={26}>
@@ -34,7 +36,7 @@ export default function RemoteErrorView({remoteError}: {remoteError?: RemoteErro
             <XStack gap={8} alignItems="center">
               <Info size={16} color="$color6" />
               <TText color="$color6" fontSize={fontSize.sm} fontWeight={'500' as any}>
-                Status
+                {t('main:error_status')}
               </TText>
             </XStack>
             <TText color="$textDefault" fontSize={fontSize.md}>
@@ -53,7 +55,7 @@ export default function RemoteErrorView({remoteError}: {remoteError?: RemoteErro
             <XStack gap={8} alignItems="center">
               <Code size={16} color="$color6" />
               <TText color="$color6" fontSize={fontSize.sm} fontWeight={'500' as any}>
-                Reason Code
+                {t('main:error_reason')}
               </TText>
             </XStack>
             <TText color="$textDefault" fontSize={fontSize.md}>
@@ -67,7 +69,7 @@ export default function RemoteErrorView({remoteError}: {remoteError?: RemoteErro
             <XStack gap={8} alignItems="center">
               <Code size={16} color="$color6" />
               <TText color="$color6" fontSize={fontSize.sm} fontWeight={'500' as any}>
-                Subject Code
+                {t('main:error_subject')}
               </TText>
             </XStack>
             <TText color="$textDefault" fontSize={fontSize.md}>

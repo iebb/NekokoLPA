@@ -151,9 +151,9 @@ const ProfileRowComponent = ({profile, deviceId}: {profile: ProfileExt; deviceId
                 style: 'destructive',
                 onPress: () => {
                   makeLoading(setLoading, async () => {
-                    setLoading('Deleting Profile');
+                    setLoading(t('main:profile_deleting'));
                     await adapter.deleteProfileByIccId(profile.iccid);
-                    setLoading('Loading Notifications');
+                    setLoading(t('main:notifications_loading'));
                     await adapter.processNotifications(profile.iccid);
                     setLoading(false);
                   });
@@ -177,7 +177,7 @@ const ProfileRowComponent = ({profile, deviceId}: {profile: ProfileExt; deviceId
           await adapter.disableProfileByIccId(profile.iccid);
         } else {
           ToastAndroid.show(
-            `Disabling Profile on Android may have unintended effects.`,
+            t('main:profile_disable_warning'),
             ToastAndroid.SHORT,
           );
         }
@@ -185,7 +185,7 @@ const ProfileRowComponent = ({profile, deviceId}: {profile: ProfileExt; deviceId
         await adapter.enableProfileByIccId(profile.iccid);
       }
     });
-  }, [profile.selected, adapter, profile.iccid, setLoading, isSimplified]);
+  }, [profile.selected, adapter, profile.iccid, setLoading, isSimplified, t]);
 
   const displayName = useMemo(() => {
     const name_ =

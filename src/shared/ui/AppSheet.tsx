@@ -1,3 +1,4 @@
+import {useTranslation} from 'react-i18next';
 import React from 'react';
 import {Modal, Pressable, ScrollView, TouchableOpacity, useWindowDimensions} from 'react-native';
 import {Text as TText, useTheme, View, XStack, YStack} from 'tamagui';
@@ -72,6 +73,7 @@ function SheetContent({
   titleProps,
   paddingTop,
 }: Omit<AppSheetProps, 'open'>) {
+  const {t, i18n} = useTranslation(['main']);
   const theme = useTheme();
   const {height} = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -80,6 +82,7 @@ function SheetContent({
     <Pressable
       style={{
         flex: 1,
+        direction: i18n.dir(),
         justifyContent: 'flex-end',
         paddingLeft: insets.left,
         paddingRight: insets.right,
@@ -114,6 +117,7 @@ function SheetContent({
             </TText>
             <TouchableOpacity
               accessibilityRole="button"
+              accessibilityLabel={t('main:close')}
               onPress={() => onOpenChange(false)}
               hitSlop={12}>
               <X size={iconSize.sm} color={theme.color9?.val as string} />

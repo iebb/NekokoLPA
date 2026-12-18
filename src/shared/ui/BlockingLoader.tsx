@@ -1,3 +1,4 @@
+import {useTranslation} from 'react-i18next';
 import React from 'react';
 import {ScrollView, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -33,12 +34,13 @@ function toPercent(progress: number | undefined): number | undefined {
  */
 export default function BlockingLoader({
   visible = true,
-  title = 'Loading',
+  title,
   subtitle,
   message,
   state = 'loading',
   progress,
 }: BlockingLoaderProps) {
+  const {t} = useTranslation(['main']);
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -46,6 +48,7 @@ export default function BlockingLoader({
     return null;
   }
 
+  const effectiveTitle = title ?? t('main:loading');
   const effectiveSubtitle = subtitle ?? message;
   const normalizedProgress = toPercent(progress);
 
@@ -79,7 +82,7 @@ export default function BlockingLoader({
         zIndex: 999,
       }}
       pointerEvents="auto"
-      accessibilityLabel="Blocking Loader"
+      accessibilityLabel={[effectiveTitle, effectiveSubtitle].filter(Boolean).join(', ')}
       accessible>
       <View
         style={{
@@ -140,13 +143,13 @@ export default function BlockingLoader({
                 </TText>
               </YStack>
             )}
-            {title ? (
+            {effectiveTitle ? (
               <TText
                 fontSize={fontSize.lg}
                 fontWeight="700"
                 color="$textDefault"
                 textAlign="center">
-                {title}
+                {effectiveTitle}
               </TText>
             ) : null}
             {effectiveSubtitle ? (

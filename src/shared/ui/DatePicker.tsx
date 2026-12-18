@@ -1,3 +1,4 @@
+import {useTranslation} from 'react-i18next';
 import React, {useMemo, useState} from 'react';
 import {TouchableOpacity} from 'react-native';
 import {ChevronLeft, ChevronRight} from '@tamagui/lucide-icons';
@@ -35,7 +36,7 @@ function useWeekdayLabels(locale?: string): string[] {
 export interface DatePickerProps {
   value: Date;
   onChange: (date: Date) => void;
-  /** BCP-47 tag; defaults to the device locale. */
+  /** BCP-47 tag; defaults to the app language. */
   locale?: string;
 }
 
@@ -49,8 +50,12 @@ export interface DatePickerProps {
  * already-open AppSheet, which is where a Select-based version gets fragile.
  */
 export default function DatePicker({value, onChange, locale}: DatePickerProps) {
+  const {t, i18n} = useTranslation(['main']);
   const theme = useTheme();
-  const weekdays = useWeekdayLabels(locale);
+  const PreviousIcon = i18n.dir() === 'rtl' ? ChevronRight : ChevronLeft;
+  const NextIcon = i18n.dir() === 'rtl' ? ChevronLeft : ChevronRight;
+  const calendarLocale = locale ?? i18n.resolvedLanguage;
+  const weekdays = useWeekdayLabels(calendarLocale);
 
   // Which month the grid is showing; independent of the selected day so the
   // user can page through months without changing their selection.
@@ -86,7 +91,7 @@ export default function DatePicker({value, onChange, locale}: DatePickerProps) {
     onChange(next);
   };
 
-  const monthLabel = visibleMonth.toLocaleDateString(locale, {
+  const monthLabel = visibleMonth.toLocaleDateString(calendarLocale, {
     month: 'long',
     year: 'numeric',
   });
@@ -98,8 +103,8 @@ export default function DatePicker({value, onChange, locale}: DatePickerProps) {
           onPress={() => shiftMonth(-1)}
           hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
           accessibilityRole="button"
-          accessibilityLabel="Previous month">
-          <ChevronLeft size={20} color={theme.textDefault?.val} />
+          accessibilityLabel={t('main:previous_month')}>
+          <PreviousIcon size={20} color={theme.textDefault?.val} />
         </TouchableOpacity>
         <TText color="$textDefault" fontSize={fontSize.md} fontWeight="600">
           {monthLabel}
@@ -108,8 +113,8 @@ export default function DatePicker({value, onChange, locale}: DatePickerProps) {
           onPress={() => shiftMonth(1)}
           hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
           accessibilityRole="button"
-          accessibilityLabel="Next month">
-          <ChevronRight size={20} color={theme.textDefault?.val} />
+          accessibilityLabel={t('main:next_month')}>
+          <NextIcon size={20} color={theme.textDefault?.val} />
         </TouchableOpacity>
       </XStack>
 

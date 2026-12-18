@@ -116,7 +116,7 @@ export function ScannerResult({authenticateResult, downloadResult, deviceId, goB
                   {t('main:profile_download_failure')}
                 </TText>
                 <TText textAlign="center" fontSize={fontSize.md} color="$color6">
-                  Unable to download the profile. Please try again.
+                  {t('main:download_retry')}
                 </TText>
               </YStack>
             </YStack>

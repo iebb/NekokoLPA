@@ -77,7 +77,7 @@ export function ScannerAuthentication({
               <YStack gap={8}>
                 <SectionLabel>{t('main:profile_conf_code')}</SectionLabel>
                 <Input
-                  placeholder="Enter confirmation code"
+                  placeholder={t('main:download_confirmation')}
                   value={confirmationCode}
                   onChangeText={c => setConfirmationCode(c)}
                   borderWidth={1}

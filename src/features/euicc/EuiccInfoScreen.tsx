@@ -33,7 +33,7 @@ function EuiccInfo({route}: RootScreenProps<'EuiccInfo'>) {
     return (
       <TouchableOpacity
         onPress={() => {
-          ToastAndroid.show('Value Copied', ToastAndroid.SHORT);
+          ToastAndroid.show(t('main:copied'), ToastAndroid.SHORT);
           Clipboard.setString(row.raw ?? row.rendered);
         }}>
         {/* Rows sit inside one hairline group, so the divider comes from the
@@ -49,7 +49,7 @@ function EuiccInfo({route}: RootScreenProps<'EuiccInfo'>) {
                 fontFamily={fontFamily.mono as any}
                 fontSize={fontSize.sm}
                 style={{flex: 1, textAlign: 'right'}}>
-                {row.rendered ?? '[empty]'}
+                {row.rendered ?? '—'}
               </Text>
             )}
           </View>
