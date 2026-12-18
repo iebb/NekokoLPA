@@ -1,90 +1,75 @@
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {Image, Linking, Platform, TouchableOpacity} from 'react-native';
-import {Text as TText, useTheme, XStack, YStack} from 'tamagui';
+import {useTranslation} from 'react-i18next';
+import {Text as TText, XStack, YStack} from 'tamagui';
 
 import {AppCheckForUpdates, AppLogo, AppTitle, AppVersion} from '@/shared/config/app';
-import {fontFamily, fontSize, tracking} from '@/shared/theme/tokens';
+import {fontSize, tracking} from '@/shared/theme/tokens';
 
-/**
- * The app-name lockup in the home header.
- *
- * The mark is 44px — the platform's minimum comfortable touch target, and
- * large enough that the artwork reads as a mark rather than a favicon.
- * The version sits under it in mono, tertiary — it is a diagnostic detail, and
- * the only time it should draw the eye is when an update is available.
- */
-export default function AppHeader(_props: {navigation?: unknown}) {
-  const theme = useTheme();
-  const [release, setRelease] = useState({tag_name: `v${AppVersion}`});
+type Update = {tag: string; url: string};
 
-  const isLatest = useMemo(() => {
-    const getBuild = (versionStr: string) => {
-      try {
-        const s = versionStr.split('.');
-        return Number(s[s.length - 1]);
-      } catch (e) {
-        return AppVersion;
-      }
-    };
-    return getBuild(release.tag_name) <= getBuild(AppVersion);
-  }, [release.tag_name]);
-
-  const handlePress = useCallback(() => {
-    if (Platform.OS === 'android' && !isLatest && (release as any).assets) {
-      try {
-        // @ts-ignore
-        Linking.openURL(release.assets[0].browser_download_url);
-      } catch (e) {
-        // Handle error silently
-      }
-    }
-  }, [isLatest, release]);
+export default function AppHeader() {
+  const {t} = useTranslation(['main']);
+  const [update, setUpdate] = useState<Update>();
 
   useEffect(() => {
-    if (AppCheckForUpdates && Platform.OS === 'android') {
-      const fetchLatestRelease = async () => {
-        try {
-          const response = await fetch(
-            'https://api.github.com/repos/iebb/NekokoLPA/releases/latest',
-          );
-          const data = await response.json();
-          setRelease(data);
-        } catch (e) {
-          // Handle error silently
+    if (!AppCheckForUpdates || Platform.OS !== 'android') return;
+
+    const controller = new AbortController();
+    const checkRelease = async () => {
+      try {
+        const response = await fetch(
+          'https://api.github.com/repos/iebb/NekokoLPA/releases/latest',
+          {
+            signal: controller.signal,
+          },
+        );
+        if (!response.ok) return;
+        const {tag_name: tag, assets} = await response.json();
+        const url = assets?.[0]?.browser_download_url;
+        const build = (version: string) => Number(version.split('.').pop());
+        if (url && typeof tag === 'string' && build(tag) > build(AppVersion)) {
+          setUpdate({tag, url});
         }
-      };
-      fetchLatestRelease();
-    }
+      } catch {
+        // The header also works offline.
+      }
+    };
+    void checkRelease();
+    return () => controller.abort();
   }, []);
 
-  return (
-    <TouchableOpacity onPress={handlePress} style={{flexShrink: 1}}>
-      <XStack alignItems="center" gap={10}>
-        <Image source={AppLogo} style={{width: 44, height: 44, borderRadius: 10}} />
-        <YStack gap={3} flexShrink={1}>
-          <TText
-            color="$textDefault"
-            fontSize={fontSize.xxl}
-            fontWeight={'600' as any}
-            letterSpacing={tracking.title}
-            numberOfLines={1}>
-            {AppTitle}
+  const brand = (
+    <XStack alignItems="center" gap={8} minHeight={44} flexShrink={1}>
+      <Image source={AppLogo} style={{width: 40, height: 40, borderRadius: 10}} />
+      <YStack flexShrink={1}>
+        <TText
+          color="$textDefault"
+          fontSize={fontSize.xxl}
+          fontWeight="700"
+          letterSpacing={tracking.title}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.72}>
+          {AppTitle}
+        </TText>
+        {update && (
+          <TText color="$primaryColor" fontSize={fontSize.xs}>
+            {t('main:update_available', {version: update.tag})}
           </TText>
-          <XStack alignItems="center" gap={6}>
-            <TText
-              color={isLatest ? '$color9' : theme.backgroundDangerHeavy?.val}
-              fontFamily={fontFamily.mono as any}
-              fontSize={fontSize.xs}>
-              v{AppVersion}
-            </TText>
-            {!isLatest && (
-              <TText color={theme.backgroundDangerHeavy?.val} fontSize={fontSize.xs}>
-                {release.tag_name} available
-              </TText>
-            )}
-          </XStack>
-        </YStack>
-      </XStack>
+        )}
+      </YStack>
+    </XStack>
+  );
+
+  // The installed version is always visible in Settings → About.
+  if (!update) return brand;
+  return (
+    <TouchableOpacity
+      style={{flexShrink: 1}}
+      accessibilityRole="link"
+      onPress={() => Linking.openURL(update.url)}>
+      {brand}
     </TouchableOpacity>
   );
 }

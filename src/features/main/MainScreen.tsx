@@ -1,4 +1,4 @@
-import React, {useCallback} from 'react';
+import React, {useCallback, useState} from 'react';
 import {useDispatch} from 'react-redux';
 import {XStack, YStack} from 'tamagui';
 
@@ -9,26 +9,18 @@ import {setupDevices} from '@/lpa/deviceManager';
 import AppHeader from '@/features/main/components/AppHeader';
 import ActionButtons from '@/features/main/components/ActionButtons';
 
-/**
- * The home screen shell.
- *
- * Deliberately not built on `Screen`: that composes SafeScreen + Title +
- * PageContainer, which gives every screen a large display-size heading and
- * 20px+ gutters. Home has no heading in this design — the identity lives in a
- * compact header strip, and the tab bar has to sit flush against it with no
- * page padding between them, so the two rules read as one edge.
- *
- * The strip is painted `$surfaceRow` rather than the page background, which is
- * what separates it from the content beneath without a drop shadow.
- */
 function Main({navigation}: RootScreenProps<'Main'>) {
   const dispatch = useDispatch();
 
+  const [refreshing, setRefreshing] = useState(false);
   const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
     try {
       await setupDevices(dispatch);
     } catch (e) {
-      // Handle error silently
+      // Keep the current reader list if discovery fails.
+    } finally {
+      setRefreshing(false);
     }
   }, [dispatch]);
 
@@ -38,16 +30,15 @@ function Main({navigation}: RootScreenProps<'Main'>) {
         <XStack
           alignItems="center"
           justifyContent="space-between"
-          flexWrap="wrap"
-          gap={12}
-          paddingHorizontal={14}
-          paddingTop={12}
-          paddingBottom={12}
-          backgroundColor="$surfaceRow"
-          borderBottomWidth={1}
-          borderBottomColor="$borderColor">
-          <AppHeader navigation={navigation} />
-          <ActionButtons navigation={navigation} onRefresh={handleRefresh} />
+          gap={8}
+          paddingHorizontal={16}
+          paddingVertical={10}>
+          <AppHeader />
+          <ActionButtons
+            navigation={navigation}
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+          />
         </XStack>
 
         <SIMSelector />

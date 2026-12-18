@@ -1,78 +1,71 @@
-import {iconSize} from '@/shared/theme/tokens';
-import React, {useCallback, useState} from 'react';
-import {TouchableOpacity} from 'react-native';
+import React from 'react';
+import {ActivityIndicator, TouchableOpacity} from 'react-native';
+import {useTranslation} from 'react-i18next';
 import {Eye, EyeOff, RefreshCcw, Settings} from '@tamagui/lucide-icons';
-import {useTheme, XStack, YStack} from 'tamagui';
+import {useTheme, XStack} from 'tamagui';
 
+import type {RootScreenProps} from '@/app/navigation/types';
+import {usePreference} from '@/shared/hooks/usePreference';
 import {preferences} from '@/shared/storage';
-import {isRedactMode, RedactMode} from '@/shared/utils/redact';
+import {iconSize, radius} from '@/shared/theme/tokens';
+import {isRedactMode} from '@/shared/utils/redact';
 
-/**
- * The home header's controls.
- *
- * Plain glyphs separated by hairlines, not filled accent circles: three
- * saturated pills in the corner competed with the accent's real job, which in
- * this design is to mark the active profile. Bluetooth is not here — it lives
- * in the tab strip, next to the readers it applies to.
- */
+const target = {width: 44, height: 44, alignItems: 'center', justifyContent: 'center'} as const;
+
 export default function ActionButtons({
   navigation,
+  refreshing,
   onRefresh,
 }: {
-  navigation: any;
+  navigation: RootScreenProps<'Main'>['navigation'];
+  refreshing: boolean;
   onRefresh: () => void;
 }) {
+  const {t} = useTranslation(['main']);
   const theme = useTheme();
-  const [redact, setRedact] = useState<RedactMode>(() => {
-    const stored = preferences.getString('redactMode');
-    return isRedactMode(stored) ? stored : 'none';
-  });
-
-  /**
-   * Toggles between showing identifiers and masking them.
-   *
-   * A two-state control on purpose: this is the one you hit before handing the
-   * phone over or taking a screenshot, so it has to be one tap. `hard` stays
-   * reachable from Settings for anyone who wants it.
-   */
-  const toggleRedact = useCallback(() => {
-    const next: RedactMode = redact === 'none' ? 'medium' : 'none';
-    preferences.set('redactMode', next);
-    setRedact(next);
-  }, [redact]);
-
-  const Divider = () => <YStack width={1} height={14} backgroundColor="$borderColor" />;
-
-  const iconButton = (
-    label: string,
-    onPress: () => void,
-    Icon: typeof Settings,
-    active: boolean,
-  ) => (
-    <TouchableOpacity
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={{paddingHorizontal: 8, paddingVertical: 10}}>
-      <Icon
-        size={iconSize.md}
-        color={(active ? theme.primaryColor?.val : theme.color9?.val) as string}
-      />
-    </TouchableOpacity>
-  );
+  const redact = usePreference('redactMode', 'none');
+  const masked = isRedactMode(redact) && redact !== 'none';
+  const VisibilityIcon = masked ? EyeOff : Eye;
 
   return (
-    <XStack alignItems="center" gap={8}>
-      {iconButton(
-        redact === 'none' ? 'Hide identifiers' : 'Show identifiers',
-        toggleRedact,
-        redact === 'none' ? Eye : EyeOff,
-        redact !== 'none',
-      )}
-      <Divider />
-      {iconButton('Refresh', onRefresh, RefreshCcw, true)}
-      <Divider />
-      {iconButton('Settings', () => navigation.navigate('Settings', {}), Settings, false)}
+    <XStack
+      flexShrink={0}
+      alignItems="center"
+      paddingHorizontal={3}
+      borderRadius={radius.pill}
+      backgroundColor="$surfaceRow"
+      borderWidth={1}
+      borderColor="$borderColor">
+      <TouchableOpacity
+        style={target}
+        accessibilityRole="button"
+        accessibilityLabel={masked ? t('main:show_identifiers') : t('main:hide_identifiers')}
+        onPress={() => preferences.set('redactMode', masked ? 'none' : 'medium')}>
+        <VisibilityIcon
+          size={iconSize.sm}
+          color={masked ? theme.primaryColor?.val : theme.textDefault?.val}
+        />
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={target}
+        accessibilityRole="button"
+        accessibilityLabel={t('main:refresh')}
+        accessibilityState={{busy: refreshing, disabled: refreshing}}
+        disabled={refreshing}
+        onPress={onRefresh}>
+        {refreshing ? (
+          <ActivityIndicator color={theme.primaryColor?.val} />
+        ) : (
+          <RefreshCcw size={iconSize.sm} color={theme.textDefault?.val} />
+        )}
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={target}
+        accessibilityRole="button"
+        accessibilityLabel={t('main:settings_settings')}
+        onPress={() => navigation.navigate('Settings', {})}>
+        <Settings size={iconSize.sm} color={theme.textDefault?.val} />
+      </TouchableOpacity>
     </XStack>
   );
 }
