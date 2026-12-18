@@ -2,14 +2,16 @@
 
 [日本語](./README_ja.md)
 
-NekokoLPA 1 is the legacy React Native Local Profile Assistant (LPA) for
-managing eSIM profiles on compatible eUICCs. It targets Android and iOS, with
-a Mac Catalyst build of the iOS app.
+> [!IMPORTANT]
+> **NekokoLPA 1 is in maintenance mode.** All new development happens in
+> [NekokoLPA 2](https://github.com/iebb/NekokoLPA2).
+> Please open feature requests and new feature PRs there.
 
-[NekokoLPA 2](https://github.com/iebb/NekokoLPA2) is the separate Flutter
-successor and is already open source under the MIT license. Its source and
-[downloads](https://github.com/iebb/NekokoLPA2/releases) are available now.
-See also the [project website](https://n.lpa.ee).
+NekokoLPA 1 is a React Native Local Profile Assistant (LPA) for managing eSIM
+profiles on compatible eUICCs. It runs on Android, iOS, and Mac Catalyst.
+
+[Download NekokoLPA 2](https://github.com/iebb/NekokoLPA2/releases) ·
+[Project website](https://n.lpa.ee)
 
 ## Supported reader kinds
 
