@@ -101,6 +101,8 @@
   "notifications_unknown_host": "Неизвестный сервер",
   "one_profile": "1 профиль",
   "open_stk_menu": "Открыть меню STK",
+  "operation_check_card": "Обновите список и проверьте состояние карты перед повторной попыткой.",
+  "operation_unconfirmed": "Не удалось подтвердить результат",
   "operation_delete": "Удаление",
   "operation_install": "Установка",
   "previous_month": "Предыдущий месяц",

@@ -36,8 +36,12 @@ export class CcidDevice implements Device {
   }
 
   async connect(): Promise<boolean> {
+    this.available = false;
+    this.description = '';
+    let opened = false;
     try {
       await CCIDPlugin.connect(this.deviceName);
+      opened = true;
       await this.transmit(APDU_TERMINAL_CAPABILITIES);
 
       const channelResp = await this.transmit(APDU_OPEN_CHANNEL);
@@ -61,10 +65,19 @@ export class CcidDevice implements Device {
       console.error('[CCID] connect failed', error);
       this.description = error?.message;
       return false;
+    } finally {
+      if (opened && !this.available) {
+        try {
+          await CCIDPlugin.disconnect(this.deviceName);
+        } catch {
+          // The USB reader may have been removed.
+        }
+      }
     }
   }
 
   async disconnect(): Promise<boolean> {
+    this.available = false;
     try {
       await this.transmit(APDU_CLOSE_CHANNEL);
     } catch (error) {}

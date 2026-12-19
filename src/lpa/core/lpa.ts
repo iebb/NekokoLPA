@@ -181,10 +181,18 @@ export class Lpa {
   private async getResponse(le: number): Promise<Uint8Array> {
     const buffer = new ByteBuffer(512);
     let expected = le;
+    let emptyReplies = 0;
     for (;;) {
       const response = await this.transmit(new Uint8Array([this.cla, INS_GET_RESPONSE, 0x00, 0x00, expected]));
       const sw1 = response[response.length - 2];
       const sw2 = response[response.length - 1];
+      // During a reset some readers can repeat a length hint forever.
+      // Permit corrections, but require progress before issuing more reads.
+      if (sw1 === 0x6c || (sw1 === 0x61 && response.length === 2)) {
+        if (++emptyReplies > 3) throw new ApduError('GET RESPONSE made no progress');
+      } else {
+        emptyReplies = 0;
+      }
       if (sw1 === 0x6c) {
         expected = sw2;
         continue;

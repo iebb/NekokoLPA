@@ -66,7 +66,12 @@ async function discoverOmapiDevices(): Promise<Device[]> {
 
 async function discoverCcidDevices(): Promise<Device[]> {
   try {
-    const readers: string[] = (await CCIDPlugin.listReaders()) ?? [];
+    // CryptoTokenKit may still be enumerating the USB slots on cold launch.
+    let readers: string[] = (await CCIDPlugin.listReaders()) ?? [];
+    if (Platform.OS === 'ios' && !readers.length && !ConnectedBluetoothDevices.length) {
+      await new Promise<void>(resolve => setTimeout(resolve, 800));
+      readers = (await CCIDPlugin.listReaders()) ?? [];
+    }
     return readers.map(
       reader =>
         new CcidDevice(reader, Platform.OS === 'ios' || readers.length > 1 ? reader : 'USB'),
@@ -124,10 +129,26 @@ export async function setupDevices(
 
   for (const device of devices) {
     const existing = Adapters[device.deviceId];
-    if (existing) {
+    if (existing?.isLocked) continue;
+    if (existing && device.type !== 'ccid' && device.type !== 'omapi') {
       await existing.device.refresh();
-    } else {
-      await new Adapter(device, dispatch).initialize();
+      continue;
+    }
+
+    // A slot can appear before its card is ready, or keep the same name
+    // after unplugging. A rescan must actually open it again.
+    const adapter = existing ?? new Adapter(device, dispatch);
+    if (existing) {
+      await existing.disconnect();
+      existing.device = device;
+    }
+    try {
+      await adapter.initialize();
+    } catch (error) {
+      if (device.type !== 'ccid' && device.type !== 'omapi') throw error;
+      // One unavailable card must not hide the other readers.
+      await adapter.disconnect();
+      device.available = false;
     }
   }
 

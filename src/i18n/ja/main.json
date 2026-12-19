@@ -101,6 +101,8 @@
   "notifications_unknown_host": "不明なサーバー",
   "one_profile": "1 件のプロファイル",
   "open_stk_menu": "STK メニューを開く",
+  "operation_check_card": "再試行する前に、更新してカードの状態を確認してください。",
+  "operation_unconfirmed": "操作結果を確認できませんでした",
   "operation_delete": "削除",
   "operation_install": "インストール",
   "previous_month": "前の月",

@@ -36,6 +36,13 @@ distinguishes its protocol from `ESTKme-RED`; the second-generation match is
 checked first. The legacy 9eSIM adapter does not imply support for every newer
 9eSIM reader or firmware.
 
+### USB readers on iPhone and iPad
+
+Insert the card, unlock the device, connect the reader and tap **Refresh**.
+If the reader appears without a card, reseat the card and refresh again.
+If it never appears, try a powered USB hub or a different data cable.
+NekokoLPA can only open slots that iOS exposes through CryptoTokenKit.
+
 ## Development
 
 Run commands from this repository's root.

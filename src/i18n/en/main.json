@@ -101,6 +101,8 @@
   "notifications_unknown_host": "Unknown server",
   "one_profile": "1 profile",
   "open_stk_menu": "Open STK Menu",
+  "operation_check_card": "Refresh to check the card’s current state before trying again.",
+  "operation_unconfirmed": "Couldn’t confirm the result",
   "operation_delete": "Delete",
   "operation_install": "Install",
   "previous_month": "Previous month",

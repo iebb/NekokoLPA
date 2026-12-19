@@ -101,6 +101,8 @@
   "notifications_unknown_host": "未知服务器",
   "one_profile": "1 个配置",
   "open_stk_menu": "打开 STK 菜单",
+  "operation_check_card": "请先刷新并确认卡片的当前状态，再重试。",
+  "operation_unconfirmed": "无法确认操作结果",
   "operation_delete": "删除",
   "operation_install": "安装",
   "previous_month": "上个月",

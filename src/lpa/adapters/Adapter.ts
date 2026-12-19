@@ -99,7 +99,7 @@ export class Adapter {
 
   async connect(): Promise<boolean> {
     try {
-      if (!this.connected && (await this.device.connect())) {
+      if (this.connected || (await this.device.connect())) {
         this.connected = true;
         return true;
       }
@@ -115,10 +115,11 @@ export class Adapter {
       if (this.connected) {
         await this.device.disconnect();
       }
-      this.connected = false;
       return true;
     } catch {
       return false;
+    } finally {
+      this.connected = false;
     }
   }
 
@@ -142,33 +143,26 @@ export class Adapter {
     return (await setupDevice(this))(command, args);
   }
 
-  /**
-   * Runs a single LPA command against the device.
-   *
-   * Only one command may be in flight at a time: the underlying APDU channel is
-   * stateful, so interleaving two commands corrupts both. If the first attempt
-   * fails we re-initialise the LPA once and retry, which recovers from
-   * a dropped BLE/CCID link.
-   */
-  async execute(command: string, args: LpaArg[]): Promise<any> {
+  private async withDeviceLock<T>(command: string, run: () => Promise<T>): Promise<T> {
     if (this.isLocked) {
       throw new Error(`Device ${this.deviceId} is busy; cannot run "${command}" concurrently`);
     }
     this.isLocked = true;
     try {
+      return await run();
+    } finally {
+      this.isLocked = false;
+    }
+  }
+
+  async execute(command: string, args: LpaArg[]): Promise<any> {
+    return this.withDeviceLock(command, async () => {
       try {
         return await this._execute(command, args);
       } catch {
-        // Retry once against a freshly set up runtime.
-        return await (
-          await setupDevice(this)
-        )(command, args);
+        return (await setupDevice(this))(command, args);
       }
-    } finally {
-      // Must run even when the retry throws, otherwise the device stays
-      // locked for the rest of the session.
-      this.isLocked = false;
-    }
+    });
   }
 
   async getEid(): Promise<string> {
@@ -219,25 +213,66 @@ export class Adapter {
     return this.execute('process_notification_single', [seqNumber]);
   }
 
-  /** Re-reads eUICC info and profiles after a state-changing operation. */
-  private async reloadAfterChange(kind: 'disable' | 'standard'): Promise<void> {
-    await this.settle(kind);
-    await this.getEuiccInfo();
-    await this.getProfiles();
+  /**
+   * A SIM refresh can close the channel before the switch response arrives.
+   * Send the write once, then verify the requested ICCID on the same reader.
+   * Reading optional card information first can fail during this reset.
+   */
+  private async switchProfile(iccid: string, enabled: boolean): Promise<{result: number}> {
+    const command = enabled ? 'enable_profile' : 'disable_profile';
+    const omapi = this.device.type === 'omapi';
+    let expired = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        expired = true;
+        reject(new Error('Profile switch could not be verified in time'));
+      }, 30000);
+    });
+
+    // Dismiss the UI even if a native call stalls. Keep the channel locked
+    // until that call actually returns, then discard any late result.
+    const operation = this.withDeviceLock(command, async () => {
+      let failure: unknown = new Error('Profile state did not change');
+      try {
+        await this._execute(command, [iccid, omapi ? '1' : '0']);
+      } catch (error) {
+        failure = error;
+      }
+      await this.settle(enabled ? 'standard' : 'disable');
+      const attempts = omapi ? 6 : 2;
+      for (let attempt = 0; attempt < attempts && !expired; attempt++) {
+        if (attempt > 0) await delay(500 * attempt);
+        if (expired) break;
+        try {
+          const profiles: ProfileMetadataMap[] = await this._execute('get_profiles', []);
+          if (expired) break;
+          const target = profiles.find(profile => profile.iccid === iccid);
+          const confirmed = target?.profileState === (enabled ? 1 : 0);
+          if (confirmed || attempt === attempts - 1) {
+            this.profiles = profiles;
+            this.setState({profiles});
+            if (confirmed) return {result: 0};
+          }
+        } catch (error) {
+          failure = error;
+        }
+      }
+      throw failure;
+    });
+    try {
+      return await Promise.race([operation, timeout]);
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
-  async disableProfileByIccId(iccid: string): Promise<any> {
-    const refreshFlag = this.device.type === 'omapi' ? '1' : '0';
-    const result = await this.execute('disable_profile', [iccid, refreshFlag]);
-    await this.reloadAfterChange('disable');
-    return result;
+  disableProfileByIccId(iccid: string) {
+    return this.switchProfile(iccid, false);
   }
 
-  async enableProfileByIccId(iccid: string): Promise<any> {
-    const refreshFlag = this.device.type === 'omapi' ? '1' : '0';
-    const result = await this.execute('enable_profile', [iccid, refreshFlag]);
-    await this.reloadAfterChange('standard');
-    return result;
+  enableProfileByIccId(iccid: string) {
+    return this.switchProfile(iccid, true);
   }
 
   async setNicknameByIccId(iccid: string, nickname: string): Promise<any> {
@@ -248,7 +283,9 @@ export class Adapter {
 
   async deleteProfileByIccId(iccid: string): Promise<any> {
     const result = await this.execute('delete_profile', [iccid]);
-    await this.reloadAfterChange('standard');
+    await this.settle('standard');
+    await this.getEuiccInfo();
+    await this.getProfiles();
     return result;
   }
 

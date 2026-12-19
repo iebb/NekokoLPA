@@ -22,6 +22,13 @@ Android、iOS、Mac Catalyst に対応しています。
 * BeeSIM の Bluetooth カードリーダー
 * 旧型の 9eSIM / SimLink Bluetooth カードリーダー
 
+### iPhone・iPad で USB リーダーを使う場合
+
+カードを挿入し、端末のロックを解除してからリーダーを接続し、更新ボタンを押してください。
+リーダーだけが表示される場合はカードを挿し直して再度更新してください。
+リーダーが表示されない場合は、給電できる USB ハブや別のデータ通信対応ケーブルをお試しください。
+利用できるのは iOS が CryptoTokenKit を通して認識するスロットに限られます。
+
 ## Google Play バリアント
 
 * [ShiinaSekiu](https://github.com/ShiinaSekiu) コミュニティキー版の [NekokoLPA アプリ](https://play.google.com/store/apps/details?id=ee.nekoko.nlpa)

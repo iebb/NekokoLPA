@@ -20,7 +20,7 @@ export type LpaExecutor = (command: string, args: LpaArg[]) => Promise<any>;
  * commands. `Adapter.execute` calls `setupDevice` on every command, so these
  * are cached rather than rebuilt each time.
  */
-const dispatchers: {[deviceId: string]: LpaDispatcher} = {};
+const dispatchers = new WeakMap<Adapter, LpaDispatcher>();
 
 /**
  * Builds (or reuses) the LPA for `adapter`'s device and installs the resulting
@@ -31,7 +31,7 @@ const dispatchers: {[deviceId: string]: LpaDispatcher} = {};
  */
 export async function setupDevice(adapter: Adapter): Promise<LpaExecutor> {
   const deviceId = adapter.device.deviceId;
-  let dispatcher = dispatchers[deviceId];
+  let dispatcher = dispatchers.get(adapter);
 
   if (!dispatcher) {
     dispatcher = new LpaDispatcher({
@@ -63,7 +63,7 @@ export async function setupDevice(adapter: Adapter): Promise<LpaExecutor> {
 
       maxSegment: adapter.device.type === 'ble_9el' ? NINE_ESIM_APDU_MTU : undefined,
     });
-    dispatchers[deviceId] = dispatcher;
+    dispatchers.set(adapter, dispatcher);
   }
 
   // The channel is renegotiated on every reconnect.

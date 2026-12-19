@@ -101,6 +101,8 @@
   "notifications_unknown_host": "Servidor desconocido",
   "one_profile": "1 perfil",
   "open_stk_menu": "Abrir menú STK",
+  "operation_check_card": "Actualiza la lista para comprobar el estado de la tarjeta antes de volver a intentarlo.",
+  "operation_unconfirmed": "No se pudo confirmar el resultado",
   "operation_delete": "Eliminar",
   "operation_install": "Instalar",
   "previous_month": "Mes anterior",

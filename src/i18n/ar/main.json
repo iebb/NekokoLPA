@@ -101,6 +101,8 @@
   "notifications_unknown_host": "خادم غير معروف",
   "one_profile": "ملف تعريفي واحد",
   "open_stk_menu": "فتح قائمة STK",
+  "operation_check_card": "حدّث القائمة للتحقق من حالة البطاقة قبل المحاولة مرة أخرى.",
+  "operation_unconfirmed": "تعذر تأكيد النتيجة",
   "operation_delete": "حذف",
   "operation_install": "تثبيت",
   "previous_month": "الشهر السابق",

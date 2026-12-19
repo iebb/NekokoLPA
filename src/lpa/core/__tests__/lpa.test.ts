@@ -807,3 +807,10 @@ describe('LpaDispatcher', () => {
     await expect(bridge.execute('not_a_function', [])).rejects.toThrow(/Unsupported LPA function/);
   });
 });
+
+it.each(['6C10', '6110'])('stops a stuck GET RESPONSE loop on %s', async status => {
+  const transmit = jest.fn().mockResolvedValueOnce('6110').mockResolvedValue(status);
+  const bridge = new LpaDispatcher({ transmit, http: jest.fn(), maxSegment: 64 });
+  await expect(bridge.execute('get_profiles', [])).rejects.toThrow('no progress');
+  expect(transmit).toHaveBeenCalledTimes(5);
+});

@@ -1,7 +1,7 @@
 {
   "name": "nekokolpa",
-  "buildVersion": 402,
-  "version": "1.14.402",
+  "buildVersion": 403,
+  "version": "1.14.403",
   "private": true,
   "scripts": {
     "android": "react-native run-android",

@@ -25,14 +25,14 @@ export default function SIMSelector() {
   const {t} = useTranslation(['main']);
   const showSlots = preferences.getString('showSlots');
 
-  let deviceList = allDevices;
+  let deviceList = allDevices.filter(id => Adapters[id]);
 
   if (showSlots === 'possible') {
-    deviceList = allDevices.filter(
+    deviceList = deviceList.filter(
       x => Adapters[x].device.available || Adapters[x].device.slotAvailable,
     );
   } else if (showSlots === 'available') {
-    deviceList = allDevices.filter(x => Adapters[x].device.available);
+    deviceList = deviceList.filter(x => Adapters[x].device.available);
   }
 
   const firstAvailable = deviceList.map(x => Adapters[x].device.available).indexOf(true);
@@ -44,7 +44,7 @@ export default function SIMSelector() {
   const adapter = selected ? Adapters[selected] : null;
 
   useEffect(() => {
-    if (!currentTab && deviceList.length > 0) {
+    if ((!currentTab || !deviceList.includes(currentTab)) && deviceList.length > 0) {
       const firstAvailable = deviceList.map(x => Adapters[x].device.available).indexOf(true);
       setCurrentTab(firstAvailable < 0 ? deviceList[0] : deviceList[firstAvailable]);
     }

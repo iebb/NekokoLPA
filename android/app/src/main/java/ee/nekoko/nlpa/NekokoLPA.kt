@@ -44,6 +44,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import java.io.IOException
+import java.util.concurrent.Executors
 import java.io.PrintWriter
 import java.io.StringWriter
 import java.security.SecureRandom
@@ -98,8 +99,11 @@ class NekokoLPA(reactContext: ReactApplicationContext) : NativeNekokoLPASpec(rea
     // OMAPIBridge state
     var aidListDefault = "A06573746B6D65FFFFFFFF4953442D52,A0000005591010FFFFFFFF8900000100,A0000005591010FFFFFFFF8900050500,A0000005591010000000008900000300,A0000005591010FFFFFFFF8900000177"
     private var seService: SEService = SEService(reactContext as Context, { obj: Runnable -> obj.run() }, {})
-    var channelMappings: MutableMap<String, Channel> = HashMap()
-    var sessionMappings: MutableMap<String, Session> = HashMap()
+    // OMAPI binder calls can block while the modem resets. Keep session teardown
+    // off the UI thread and serialize it with enumeration and transmission.
+    private val omapi = Executors.newSingleThreadExecutor()
+    private val channelMappings: MutableMap<String, Channel> = HashMap()
+    private val sessionMappings: MutableMap<String, Session> = HashMap()
 
     // CCIDPlugin state
     private var ccidReaders = mutableMapOf<String, CCIDReader>()
@@ -158,34 +162,32 @@ class NekokoLPA(reactContext: ReactApplicationContext) : NativeNekokoLPASpec(rea
 
     // LifecycleEventListener
     override fun onHostPause() {
-        for (chan in channelMappings.values) {
-            chan.close()
+        omapi.execute {
+            channelMappings.clear()
+            sessionMappings.values.forEach { session ->
+                runCatching { session.close() }
+            }
+            sessionMappings.clear()
         }
-        for (sess in sessionMappings.values) {
-            sess.closeChannels()
-        }
-        for (reader in seService.readers) {
-            reader.closeSessions()
-        }
-        Log.d(TAG, "Terminating all connections")
-        Log.d(TAG, "Host paused")
     }
 
-    override fun onHostResume() {
-        Log.d(TAG, "$channelMappings length: ${channelMappings.size}")
-        Log.d(TAG, "Host resumed")
-    }
+    override fun onHostResume() = Unit
 
-    override fun onHostDestroy() {
-        Log.d(TAG, "Host destroyed")
+    override fun onHostDestroy() = Unit
+
+    override fun invalidate() {
+        reactApplicationContext.removeLifecycleEventListener(this)
+        omapi.execute { runCatching { seService.shutdown() } }
+        omapi.shutdown()
+        super.invalidate()
     }
 
     // ==================== OMAPIBridge Methods ====================
 
     private fun openLogicalChannel(reader: OMAPIReader, aids: List<String>): Channel? {
         try {
-            sessionMappings[reader.name]?.closeChannels()
-            sessionMappings[reader.name]?.close()
+            channelMappings.remove(reader.name)
+            runCatching { sessionMappings.remove(reader.name)?.close() }
             reader.closeSessions()
             val session = reader.openSession()
             sessionMappings[reader.name] = session
@@ -355,102 +357,46 @@ class NekokoLPA(reactContext: ReactApplicationContext) : NativeNekokoLPASpec(rea
     }
 
     override fun listDevices(aidList: String, promise: Promise) {
-        Thread {
+        omapi.execute {
             try {
                 promise.resolve(Gson().toJson(listOMAPIReaders(aidList)))
             } catch (e: Exception) {
                 Log.e(TAG, "Exception: $e", e)
                 promise.reject("LIST_ERROR", "Error message", e)
             }
-        }.start()
+        }
     }
 
     override fun transceiveOMAPI(device: String, apdu: String, promise: Promise) {
-        Thread {
-            var chan = channelMappings[device]
-            if (chan == null) {
-                Log.e(TAG, "Restarting channel $device")
-                if (connectChannel(device)) {
-                    chan = channelMappings[device]
-                }
-            }
-            if (chan == null) {
-                promise.reject("NO_SUCH_CHANNEL", "No such channel")
-            } else {
-                try {
-                    val resp = chan.transmit(hexStringToByteArray(apdu))
-                    val respHex = resp.toHex()
-                    if (respHex == "6881") {
-                        Log.e(TAG, "Channel is actually closed.")
-                        throw IOException()
-                    }
-                    if (respHex == "6d00") {
-                        Log.e(TAG, "Received 6d00 error, disconnecting and reconnecting channel $device")
-                        // Close the channel and remove it
-                        try {
-                            chan.close()
-                        } catch (e: Exception) {
-                            Log.d(TAG, "Error closing channel: ${e.message}")
+        omapi.execute {
+            try {
+                val command = hexStringToByteArray(apdu)
+                // A refresh can drop the response to ES10c Enable/DisableProfile.
+                // Leave verification to the profile list instead of replaying it.
+                val switching = apdu.startsWith("E2", 2, ignoreCase = true) &&
+                    (apdu.startsWith("BF31", 10, ignoreCase = true) ||
+                     apdu.startsWith("BF32", 10, ignoreCase = true))
+                val attempts = if (switching) 1 else 2
+                for (attempt in 1..attempts) {
+                    try {
+                        if (channelMappings[device] == null) connectChannel(device)
+                        val channel = channelMappings[device] ?: throw IOException("No such channel")
+                        val response = channel.transmit(command).toHex()
+                        if (response == "6881" || response == "6d00") {
+                            throw IOException("Closed logical channel")
                         }
+                        promise.resolve(response)
+                        return@execute
+                    } catch (e: Exception) {
                         channelMappings.remove(device)
-                        // Reconnect and retry
-                        for (i in 1..5) {
-                            Log.e(TAG, "Reconnecting Channel after 6d00, count $i")
-                            val result = connectChannel(device)
-                            if (result) {
-                                chan = channelMappings[device]
-                                if (chan != null) {
-                                    try {
-                                        val retryResp = chan.transmit(hexStringToByteArray(apdu))
-                                        promise.resolve(retryResp.toHex())
-                                        return@Thread
-                                    } catch (e: IllegalStateException) {
-                                        Thread.sleep((500 * i).toLong())
-                                    } catch (e: IOException) {
-                                        Thread.sleep((500 * i).toLong())
-                                    }
-                                }
-                            } else {
-                                Thread.sleep((500 * i).toLong())
-                            }
-                        }
-                        Log.e(TAG, "Failed to reconnect after 6d00 error")
-                        promise.reject("TRANSMIT_ERROR", "Failed to reconnect after 6d00 error")
-                        return@Thread
-                    }
-                    promise.resolve(respHex)
-                } catch (e: Exception) {
-                    when (e) {
-                        is IllegalStateException, is IOException -> {
-                            for (i in 1..5) {
-                                Log.e(TAG, "Restarting Channel, count $i")
-                                val result = connectChannel(device)
-                                if (result) {
-                                    try {
-                                        chan = channelMappings[device]
-                                        val resp = chan!!.transmit(hexStringToByteArray(apdu))
-                                        promise.resolve(resp.toHex())
-                                        return@Thread
-                                    } catch (e: IllegalStateException) {
-                                        Thread.sleep((500 * i).toLong())
-                                    } catch (e: IOException) {
-                                        Thread.sleep((500 * i).toLong())
-                                    }
-                                } else {
-                                    Thread.sleep((500 * i).toLong())
-                                }
-                            }
-                            Log.e(TAG, "Exception: $e", e)
-                            promise.reject("TRANSMIT_ERROR", "Error message", e)
-                        }
-                        else -> {
-                            Log.e(TAG, "Exception: $e", e)
-                            promise.reject("TRANSMIT_ERROR", "Error message", e)
-                        }
+                        if (attempt == attempts || (e !is IllegalStateException && e !is IOException)) throw e
+                        Thread.sleep(500)
                     }
                 }
+            } catch (e: Exception) {
+                promise.reject("TRANSMIT_ERROR", "OMAPI transfer failed", e)
             }
-        }.start()
+        }
     }
 
     // ==================== CCIDPlugin Methods ====================
@@ -473,13 +419,24 @@ class NekokoLPA(reactContext: ReactApplicationContext) : NativeNekokoLPASpec(rea
         readerTree.forEach { (name, list) ->
             if (list.size > 1) {
                 list.forEachIndexed { index, reader ->
-                    newReaders["$name (${index + 1})"] = reader
+                    val label = "$name (${index + 1})"
+                    newReaders[label] = reader.copy(name = label)
                 }
             } else {
                 newReaders[name] = list[0]
             }
         }
 
+        // Enumeration must not silently discard an open USB connection.
+        for ((name, previous) in ccidReaders) {
+            val current = newReaders[name]
+            if (current != null && previous.deviceName == current.deviceName &&
+                previous.interfaceIdx == current.interfaceIdx) {
+                newReaders[name] = previous
+            } else {
+                previous.ccid?.usbDeviceConnection?.close()
+            }
+        }
         ccidReaders = newReaders
         return ccidReaders.keys.toList()
     }
@@ -516,6 +473,8 @@ class NekokoLPA(reactContext: ReactApplicationContext) : NativeNekokoLPASpec(rea
                     } catch (e: Exception) {
                         // Ignore errors during cleanup
                         Log.d(TAG, "Error during CCID cleanup: ${e.message}")
+                    } finally {
+                        reader.ccid?.usbDeviceConnection?.close()
                     }
                 }
                 ccidReaders[name] = reader.copy(ccid = null)
@@ -539,8 +498,16 @@ class NekokoLPA(reactContext: ReactApplicationContext) : NativeNekokoLPASpec(rea
                 promise.reject("CCID_READER_NOT_CONNECTED", "Reader not connected", null)
                 return@Thread
             }
-            val resp = ccid.xfrBlock(hexStringToByteArray(capdu))
-            promise.resolve(resp.toHex())
+            try {
+                promise.resolve(ccid.xfrBlock(hexStringToByteArray(capdu)).toHex())
+            } catch (e: Exception) {
+                // A detached or stalled USB reader must not crash the app's worker.
+                runCatching { ccid.usbDeviceConnection.close() }
+                if (ccidReaders[name]?.ccid === ccid) {
+                    ccidReaders[name] = reader.copy(ccid = null)
+                }
+                promise.reject("CCID_TRANSMIT_ERROR", "USB reader transfer failed", e)
+            }
         }.start()
     }
 

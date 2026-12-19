@@ -101,6 +101,8 @@
   "notifications_unknown_host": "알 수 없는 서버",
   "one_profile": "프로파일 1개",
   "open_stk_menu": "STK 메뉴 열기",
+  "operation_check_card": "다시 시도하기 전에 새로고침하여 카드의 현재 상태를 확인하세요.",
+  "operation_unconfirmed": "작업 결과를 확인할 수 없습니다",
   "operation_delete": "삭제",
   "operation_install": "설치",
   "previous_month": "이전 달",
