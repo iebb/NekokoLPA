@@ -26,15 +26,21 @@ access rules.
 | Internal SIM/eUICC slots through OMAPI | Android; access depends on the slot and the app's signing certificate |
 | USB CCID readers | Android USB host interface |
 | USB CCID readers through CryptoTokenKit | iOS and Mac Catalyst; readers must be exposed by the OS |
-| [ESTKme-RED](https://www.estk.me/product/estkme-red/?aid=nekoko), first-generation Bluetooth protocol | Android and iOS; names matching `estkme[-_]?red` |
-| ESTKme RED, second-generation Bluetooth protocol (CCID framing) | Android and iOS; names matching `estkme\s+red` |
-| BeeSIM Bluetooth readers | Android and iOS; names beginning with `beesim` |
-| Legacy 9eSIM / SimLink Bluetooth readers (Nordic UART JSON protocol) | Android and iOS; names beginning with `esim_writer` |
+| [Bluetooth LE readers](#supported-bluetooth-readers) | Android and iOS |
 
-Bluetooth name matching is case-insensitive. The space in `ESTKme RED`
-distinguishes its protocol from `ESTKme-RED`; the second-generation match is
-checked first. The legacy 9eSIM adapter does not imply support for every newer
-9eSIM reader or firmware.
+### Supported Bluetooth readers
+
+Look for these names in the Bluetooth scan. Capitalization can vary.
+
+| Brand and model | Bluetooth name |
+| --- | --- |
+| [ESTKme-RED](https://www.estk.me/product/estkme-red/?aid=nekoko) (first generation) | `ESTKme-RED`, `ESTKme_RED` or `ESTKmeRED` |
+| ESTKme RED (second generation, CCID) | `ESTKme RED` with a space |
+| BeeSIM | Starts with `BeeSIM` |
+| 9eSIM / SimLink (legacy, Nordic UART JSON) | Starts with `eSIM_Writer` |
+
+For `9eSIM` names ending in six hexadecimal digits or eight decimal digits,
+see the [NekokoLPA 2 reader list](https://github.com/iebb/NekokoLPA2#supported-bluetooth-readers).
 
 ### USB readers on iPhone and iPad
 

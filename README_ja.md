@@ -18,9 +18,20 @@ Android、iOS、Mac Catalyst に対応しています。
 * Android 端末の OMAPI 対応スロット
 * Android の USB CCID リーダー
 * iOS および Mac Catalyst で CryptoTokenKit を介して利用できる USB CCID リーダー
-* [ESTKme-RED デュアルモードカードリーダー](https://www.estk.me/product/estkme-red/?aid=nekoko) および第 2 世代の ESTKme RED
-* BeeSIM の Bluetooth カードリーダー
-* 旧型の 9eSIM / SimLink Bluetooth カードリーダー
+* Android と iOS の [Bluetooth LE リーダー](#対応-bluetooth-リーダー)
+
+### 対応 Bluetooth リーダー
+
+Bluetooth の検索結果で以下の名前を探してください。大文字と小文字は区別しません。
+
+| ブランド・機種 | Bluetooth デバイス名 |
+| --- | --- |
+| [ESTKme-RED](https://www.estk.me/product/estkme-red/?aid=nekoko)（第 1 世代） | `ESTKme-RED`、`ESTKme_RED`、`ESTKmeRED` |
+| ESTKme RED（第 2 世代、CCID） | `ESTKme RED`（スペースあり） |
+| BeeSIM | `BeeSIM` で始まる名前 |
+| 9eSIM / SimLink（旧型、Nordic UART JSON） | `eSIM_Writer` で始まる名前 |
+
+`9eSIM` の後に 6 桁の 16 進数または 8 桁の 10 進数が続く場合は、[NekokoLPA 2 の対応機種一覧](https://github.com/iebb/NekokoLPA2/blob/master/README_ja-JP.md#対応-bluetooth-リーダー)をご確認ください。
 
 ### iPhone・iPad で USB リーダーを使う場合
 
