@@ -110,6 +110,7 @@ fi
 
 # Update Project Settings (Team, BundleID, normalized paths)
 if [[ "$OSTYPE" == "darwin"* ]]; then
+    if [ "$VARIANT" = "store" ]; then APP_TITLE="NLPA Legacy"; fi
     PBXPROJ="ios/NekokoLPA.xcodeproj/project.pbxproj"
     
     # Set Team

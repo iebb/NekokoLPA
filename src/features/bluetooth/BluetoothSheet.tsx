@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {TouchableOpacity} from 'react-native';
+import {TextInput, TouchableOpacity} from 'react-native';
 import {useTranslation} from 'react-i18next';
 import {Text as TText, useTheme, XStack, YStack} from 'tamagui';
 import {Bed, HardDrive, Package, Usb} from '@tamagui/lucide-icons';
@@ -13,7 +13,9 @@ import Pill from '@/shared/ui/Pill';
 import Loader from '@/shared/ui/Loader';
 import {getBleManager, requestBluetoothPermission} from '@/shared/utils/bluetooth';
 import {connectDevice, disconnectDevice, reconnectDevice} from '@/features/bluetooth/connection';
-import {isSupportedBleName, setupDevices} from '@/lpa/deviceManager';
+import {identify} from '@/lpa/adapters/ble/readers';
+import {setReaderPassword} from '@/lpa/adapters/ble/ReaderDevice';
+import {setupDevices} from '@/lpa/deviceManager';
 import {Adapters, ConnectedBluetoothDevices} from '@/lpa/adapters/registry';
 import {fontFamily, fontSize, iconSize, radius} from '@/shared/theme/tokens';
 
@@ -25,6 +27,36 @@ function iconFor(name: string) {
     : name.startsWith('BeeSIM')
     ? Usb
     : HardDrive;
+}
+
+function ReaderPassword({device, busy}: {device: Device; busy: boolean}) {
+  const {t} = useTranslation(['main']);
+  const theme = useTheme();
+  const kind = identify(device)?.kind;
+  const label =
+    kind === 'linklan'
+      ? t('main:ble_linklan_pin')
+      : kind === 'xesim'
+      ? t('main:ble_xesim_pin')
+      : kind === 'nble'
+      ? t('main:ble_writer_password')
+      : null;
+  if (!label) return null;
+  return (
+    <TextInput
+      accessibilityLabel={label}
+      placeholder={label}
+      secureTextEntry
+      autoCorrect={false}
+      autoCapitalize="none"
+      editable={!busy}
+      keyboardType={kind === 'linklan' ? 'number-pad' : 'default'}
+      maxLength={kind === 'linklan' ? 6 : 128}
+      placeholderTextColor={theme.color9?.val as string}
+      style={{color: theme.textDefault?.val as string, fontSize: fontSize.sm, minHeight: 44}}
+      onChangeText={text => setReaderPassword(device, text)}
+    />
+  );
 }
 
 /**
@@ -72,7 +104,7 @@ export default function BluetoothSheet({
         requestBluetoothPermission().then(() => {
           bleManager.startDeviceScan(null, {}, (_error, scanned) => {
             setScanning(true);
-            if (scanned !== null && isSupportedBleName(scanned.name)) {
+            if (scanned !== null && identify(scanned)) {
               addDevice(scanned);
             }
           });
@@ -150,7 +182,7 @@ export default function BluetoothSheet({
             </YStack>
             <RowGroup>
               {ConnectedBluetoothDevices.map(device => {
-                const Icon = iconFor(device.name ?? '');
+                const Icon = iconFor(identify(device)?.name ?? '');
                 const adapter = Adapters['ble:' + device.id];
                 const live = adapter?.device.available === true;
                 return (
@@ -165,7 +197,7 @@ export default function BluetoothSheet({
                             fontWeight={'600' as any}
                             numberOfLines={1}
                             flexShrink={1}>
-                            {device.name}
+                            {identify(device)?.name}
                           </TText>
                           {/* A reader mid-handshake is not offline yet: the
                               row already says what it is doing. */}
@@ -190,6 +222,7 @@ export default function BluetoothSheet({
                             {device.id}
                           </TText>
                         )}
+                        {!live && <ReaderPassword device={device} busy={busyId !== null} />}
                       </YStack>
                       {!live && (
                         <TouchableOpacity
@@ -244,7 +277,7 @@ export default function BluetoothSheet({
               {devices
                 .filter(d => !ConnectedBluetoothDevices.some(c => c.id === d.id))
                 .map(device => {
-                  const Icon = iconFor(device.name ?? '');
+                  const Icon = iconFor(identify(device)?.name ?? '');
                   return (
                     <Row key={device.id}>
                       <XStack gap={12} alignItems="center">
@@ -255,7 +288,7 @@ export default function BluetoothSheet({
                             fontSize={fontSize.lg}
                             fontWeight={'600' as any}
                             numberOfLines={1}>
-                            {device.name}
+                            {identify(device)?.name}
                           </TText>
                           <TText
                             color="$color9"
@@ -264,6 +297,7 @@ export default function BluetoothSheet({
                             numberOfLines={1}>
                             {device.id}
                           </TText>
+                          <ReaderPassword device={device} busy={busyId !== null} />
                         </YStack>
                         <TouchableOpacity
                           onPress={() => handleConnect(device)}

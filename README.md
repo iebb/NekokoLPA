@@ -38,9 +38,17 @@ Look for these names in the Bluetooth scan. Capitalization can vary.
 | ESTKme RED (second generation, CCID) | `ESTKme RED` with a space |
 | BeeSIM | Starts with `BeeSIM` |
 | 9eSIM / SimLink (legacy, Nordic UART JSON) | Starts with `eSIM_Writer` |
+| 9eSIM | `9eSIM12AB34` (six hexadecimal digits) |
+| 9eSIM B0 Plus | `9eSIM12345678` (eight decimal digits) |
+| Tianyu (TYBLE) | `SCT-BT-12345678`, `TES-BT-12345678` |
+| FOESIM / 7eSIM | `eSIM-BLE-12345678`, `eSIM-BLER-12345678` |
+| GlocalMe | Names containing `Glocal`, such as `GlocalMe123ABC` |
+| Xesim X7 | `Xesim123456` (six hexadecimal digits) |
+| Linklan / Linksfield | `BLE-eSIM-12345678` |
 
-For `9eSIM` names ending in six hexadecimal digits or eight decimal digits,
-see the [NekokoLPA 2 reader list](https://github.com/iebb/NekokoLPA2#supported-bluetooth-readers).
+The last seven entries require 1.14.405 or later. Enter the reader’s Bluetooth
+PIN or password if prompted. For Linklan, the default PIN is the last six
+digits of the EID.
 
 ### USB readers on iPhone and iPad
 

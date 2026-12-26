@@ -4,6 +4,8 @@ import {Adapters} from '../adapters/registry';
 import {CCIDPlugin} from '../bridge/nativeModules';
 
 jest.mock('react-native', () => ({Platform: {OS: 'ios'}}));
+jest.mock('react-native-ble-plx', () => ({ConnectionPriority: {High: 1}}));
+jest.mock('@/shared/storage', () => ({preferences: {}}));
 jest.mock('@/shared/utils/aid', () => ({getAIDList: () => 'A0000005591010FFFFFFFF8900000100'}));
 jest.mock('@/lpa/bridge/nativeModules', () => ({
   CCIDPlugin: {

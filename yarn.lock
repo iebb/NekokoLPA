@@ -6705,6 +6705,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"asmcrypto.js@npm:2.3.2":
+  version: 2.3.2
+  resolution: "asmcrypto.js@npm:2.3.2"
+  checksum: d61722be99d51c9a09093166412354845fb6ba278374b0cccfb33b18ad9edd26019ced171ae286b1d55c57edd8702fe87d2eec096f20fb2080ee52f8ba4b995e
+  languageName: node
+  linkType: hard
+
 "ast-types@npm:0.15.2":
   version: 0.15.2
   resolution: "ast-types@npm:0.15.2"
@@ -8010,6 +8017,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"des.js@npm:1.1.0":
+  version: 1.1.0
+  resolution: "des.js@npm:1.1.0"
+  dependencies:
+    inherits: ^2.0.1
+    minimalistic-assert: ^1.0.0
+  checksum: 0e9c1584b70d31e20f20a613fc9ef60fbc6a147dfec9e448a168794a4b97ac04d8dc47ea008f1fa93b0f8aaf7c1ead632a5e59ce1913a6079d2d244c9f5ebe33
+  languageName: node
+  linkType: hard
+
 "destroy@npm:1.2.0":
   version: 1.2.0
   resolution: "destroy@npm:1.2.0"
@@ -9009,6 +9026,13 @@ __metadata:
   version: 3.1.1
   resolution: "exponential-backoff@npm:3.1.1"
   checksum: 3d21519a4f8207c99f7457287291316306255a328770d320b401114ec8481986e4e467e854cb9914dd965e0a1ca810a23ccb559c642c88f4c7f55c55778a9b48
+  languageName: node
+  linkType: hard
+
+"fast-base64-decode@npm:^1.0.0":
+  version: 1.0.0
+  resolution: "fast-base64-decode@npm:1.0.0"
+  checksum: 4c59eb1775a7f132333f296c5082476fdcc8f58d023c42ed6d378d2e2da4c328c7a71562f271181a725dd17cdaa8f2805346cc330cdbad3b8e4b9751508bd0a3
   languageName: node
   linkType: hard
 
@@ -10173,7 +10197,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"inherits@npm:2, inherits@npm:2.0.4, inherits@npm:^2.0.3, inherits@npm:^2.0.4, inherits@npm:~2.0.4":
+"inherits@npm:2, inherits@npm:2.0.4, inherits@npm:^2.0.1, inherits@npm:^2.0.3, inherits@npm:^2.0.4, inherits@npm:~2.0.4":
   version: 2.0.4
   resolution: "inherits@npm:2.0.4"
   checksum: 4a48a733847879d6cf6691860a6b1e3f0f4754176e4d71494c41f3475553768b10f84b5ce1d40fbd0e34e6bfbb864ee35858ad4dd2cf31e02fc4a154b724d7f1
@@ -12324,6 +12348,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"minimalistic-assert@npm:^1.0.0":
+  version: 1.0.1
+  resolution: "minimalistic-assert@npm:1.0.1"
+  checksum: cc7974a9268fbf130fb055aff76700d7e2d8be5f761fb5c60318d0ed010d839ab3661a533ad29a5d37653133385204c503bfac995aaa4236f4e847461ea32ba7
+  languageName: node
+  linkType: hard
+
 "minimatch@npm:9.0.3":
   version: 9.0.3
   resolution: "minimatch@npm:9.0.3"
@@ -12602,7 +12633,9 @@ __metadata:
     "@types/node": ^22.13.0
     "@types/react": ^19
     "@typescript-eslint/parser": ^6.13.1
+    asmcrypto.js: 2.3.2
     babel-plugin-module-resolver: ^5.0.0
+    des.js: 1.1.0
     eslint: ^8.19.0
     i18next: 24.2.2
     jest: ^29
@@ -12617,6 +12650,7 @@ __metadata:
     react-native-draggable-flatlist: ^4.0.1
     react-native-fs: ^2.18.0
     react-native-gesture-handler: 3.4.0
+    react-native-get-random-values: 2.1.0
     react-native-image-picker: 7.1.2
     react-native-material-you-colors: ^0.1.2
     react-native-mmkv: 4.3.2
@@ -13769,6 +13803,17 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: 9fde4a30b6b68bbca4111c6510e8a734adce0670926a4dbecb5ddc4bdc644c96d3f5de419391bff52e11507577ad72de8e5e0a686dffe912e2cf72fd9649eae9
+  languageName: node
+  linkType: hard
+
+"react-native-get-random-values@npm:2.1.0":
+  version: 2.1.0
+  resolution: "react-native-get-random-values@npm:2.1.0"
+  dependencies:
+    fast-base64-decode: ^1.0.0
+  peerDependencies:
+    react-native: ">=0.81"
+  checksum: a201877e6ea5bb0c51121442f48fd010ff1068fa6492f067838bb7c3afc753ad81104aa4e38c5357186d36fd34b354ef70f03fbb00ebdfbf57aa89033eb7896c
   languageName: node
   linkType: hard
 

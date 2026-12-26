@@ -64,8 +64,8 @@ export class EstkMeRed2 implements Device {
   device: BLEDevice;
 
   constructor(device: BLEDevice) {
-    this.deviceName = device.name!;
-    this.displayName = device.name!;
+    this.deviceName = device.localName || device.name || device.id;
+    this.displayName = this.deviceName;
     this.deviceId = 'ble:' + device.id;
     this.device = device;
   }

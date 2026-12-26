@@ -38,6 +38,8 @@ export interface Device {
   displayName: string;
   deviceId: string;
   explicitConnectionRequired: boolean;
+  requiresRefresh?: boolean;
+  settleSwitch?: () => Promise<void>;
   connect: () => Promise<boolean>;
   accessRule?: () => Promise<boolean>;
   disconnect: () => Promise<boolean>;
@@ -227,7 +229,7 @@ export class Adapter {
       timer = setTimeout(() => {
         expired = true;
         reject(new Error('Profile switch could not be verified in time'));
-      }, 30000);
+      }, this.device.settleSwitch ? 90000 : 30000);
     });
 
     // Dismiss the UI even if a native call stalls. Keep the channel locked
@@ -235,12 +237,17 @@ export class Adapter {
     const operation = this.withDeviceLock(command, async () => {
       let failure: unknown = new Error('Profile state did not change');
       try {
-        await this._execute(command, [iccid, omapi ? '1' : '0']);
+        await this._execute(command, [iccid, omapi || this.device.requiresRefresh ? '1' : '0']);
       } catch (error) {
         failure = error;
       }
-      await this.settle(enabled ? 'standard' : 'disable');
-      const attempts = omapi ? 6 : 2;
+      if (this.device.settleSwitch) {
+        if (expired) throw failure;
+        await this.device.settleSwitch();
+      } else {
+        await this.settle(enabled ? 'standard' : 'disable');
+      }
+      const attempts = omapi || this.device.settleSwitch ? 6 : 2;
       for (let attempt = 0; attempt < attempts && !expired; attempt++) {
         if (attempt > 0) await delay(500 * attempt);
         if (expired) break;

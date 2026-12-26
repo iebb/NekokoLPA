@@ -30,8 +30,15 @@ Bluetooth の検索結果で以下の名前を探してください。大文字�
 | ESTKme RED（第 2 世代、CCID） | `ESTKme RED`（スペースあり） |
 | BeeSIM | `BeeSIM` で始まる名前 |
 | 9eSIM / SimLink（旧型、Nordic UART JSON） | `eSIM_Writer` で始まる名前 |
+| 9eSIM | `9eSIM12AB34`（末尾は 6 桁の 16 進数） |
+| 9eSIM B0 Plus | `9eSIM12345678`（末尾は 8 桁の 10 進数） |
+| Tianyu（TYBLE） | `SCT-BT-12345678`、`TES-BT-12345678` |
+| FOESIM / 7eSIM | `eSIM-BLE-12345678`、`eSIM-BLER-12345678` |
+| GlocalMe | `GlocalMe123ABC` など、`Glocal` を含む名前 |
+| Xesim X7 | `Xesim123456`（末尾は 6 桁の 16 進数） |
+| Linklan / Linksfield | `BLE-eSIM-12345678` |
 
-`9eSIM` の後に 6 桁の 16 進数または 8 桁の 10 進数が続く場合は、[NekokoLPA 2 の対応機種一覧](https://github.com/iebb/NekokoLPA2/blob/master/README_ja-JP.md#対応-bluetooth-リーダー)をご確認ください。
+表の下 7 機種は 1.14.405 以降で利用できます。入力を求められた場合は、リーダーの Bluetooth PIN またはパスワードを入力してください。Linklan の初期 PIN は EID の末尾 6 桁です。
 
 ### iPhone・iPad で USB リーダーを使う場合
 

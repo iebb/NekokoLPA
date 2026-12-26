@@ -1,7 +1,7 @@
 {
   "name": "nekokolpa",
-  "buildVersion": 403,
-  "version": "1.14.403",
+  "buildVersion": 405,
+  "version": "1.14.405",
   "private": true,
   "scripts": {
     "android": "react-native run-android",
@@ -41,6 +41,8 @@
     "@tamagui/lucide-icons": "1.135.7",
     "@tamagui/portal": "1.135.7",
     "@tamagui/shorthands": "1.135.7",
+    "asmcrypto.js": "2.3.2",
+    "des.js": "1.1.0",
     "i18next": "24.2.2",
     "libphonenumber-js": "^1.11.19",
     "react": "19.3.1",
@@ -51,6 +53,7 @@
     "react-native-draggable-flatlist": "^4.0.1",
     "react-native-fs": "^2.18.0",
     "react-native-gesture-handler": "3.4.0",
+    "react-native-get-random-values": "2.1.0",
     "react-native-image-picker": "7.1.2",
     "react-native-material-you-colors": "^0.1.2",
     "react-native-mmkv": "4.3.2",

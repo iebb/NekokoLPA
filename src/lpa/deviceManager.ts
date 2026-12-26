@@ -1,6 +1,9 @@
 import {Dispatch} from '@reduxjs/toolkit';
 import {Platform} from 'react-native';
 
+import type {Device as Peripheral} from 'react-native-ble-plx';
+import {identify} from './adapters/ble/readers';
+import {ReaderDevice} from './adapters/ble/ReaderDevice';
 import {Adapter, Device} from '@/lpa/adapters/Adapter';
 import {Adapters, ConnectedBluetoothDevices} from '@/lpa/adapters/registry';
 import {CcidDevice} from '@/lpa/adapters/CcidDevice';
@@ -22,30 +25,25 @@ interface OmapiSlot {
   signatures?: string;
 }
 
-/**
- * Bluetooth readers we know how to drive, matched on advertised name.
- *
- * This is the single source of truth for BLE support: the scan sheet filters
- * advertisements through {@link isSupportedBleName} rather than keeping its
- * own copy, so adding an adapter here is enough to make it discoverable.
- *
- * Matching is a predicate rather than a prefix because the two ESTKme-RED
- * generations are distinguished by a space: "ESTKme RED" is the second, which
- * speaks CCID, while "ESTKme-RED" is the first, with its own framing. Sending
- * one's frames to the other gets no usable answer, so the distinction has to
- * be made before a connection is opened. Order matters — the more specific
- * test comes first.
- */
-const BLE_ADAPTERS: {matches: (name: string) => boolean; create: (device: any) => Device}[] = [
-  {matches: n => /estkme\s+red/i.test(n), create: d => new EstkMeRed2(d)},
-  {matches: n => /estkme[-_]?red/i.test(n), create: d => new EstkMeRed(d)},
-  {matches: n => /^esim_writer/i.test(n), create: d => new SimLinkDevice(d)},
-  {matches: n => /^beesim/i.test(n), create: d => new BeeSimDevice(d)},
-];
-
-/** True when a scanned BLE advertisement names a reader we have an adapter for. */
 export function isSupportedBleName(name: string | null | undefined): boolean {
-  return !!name && BLE_ADAPTERS.some(a => a.matches(name));
+  return !!identify({name});
+}
+
+function bluetoothDevice(device: Peripheral): Device | undefined {
+  const reader = identify(device);
+  if (!reader) return;
+  switch (reader.kind) {
+    case 'red2':
+      return new EstkMeRed2(device);
+    case 'red':
+      return new EstkMeRed(device);
+    case 'simlink':
+      return new SimLinkDevice(device);
+    case 'bee':
+      return new BeeSimDevice(device);
+    default:
+      return new ReaderDevice(device, reader);
+  }
 }
 
 async function discoverOmapiDevices(): Promise<Device[]> {
@@ -85,14 +83,8 @@ async function discoverCcidDevices(): Promise<Device[]> {
 function discoverBluetoothDevices(): Device[] {
   const devices: Device[] = [];
   for (const bleDevice of ConnectedBluetoothDevices) {
-    const name = bleDevice.name;
-    if (!name) {
-      continue;
-    }
-    const match = BLE_ADAPTERS.find(a => a.matches(name));
-    if (match) {
-      devices.push(match.create(bleDevice));
-    }
+    const device = bluetoothDevice(bleDevice);
+    if (device) devices.push(device);
   }
   return devices;
 }
@@ -130,6 +122,18 @@ export async function setupDevices(
   for (const device of devices) {
     const existing = Adapters[device.deviceId];
     if (existing?.isLocked) continue;
+    if (existing?.device instanceof ReaderDevice) {
+      // A rescan must not retry a rejected reader password.
+      if (existing.device.available && !existing.connected) {
+        try {
+          await existing.initialize();
+        } catch {
+          existing.device.description = 'Unable to read the eUICC';
+          await existing.disconnect();
+        }
+      }
+      continue;
+    }
     if (existing && device.type !== 'ccid' && device.type !== 'omapi') {
       await existing.device.refresh();
       continue;
@@ -145,7 +149,9 @@ export async function setupDevices(
     try {
       await adapter.initialize();
     } catch (error) {
-      if (device.type !== 'ccid' && device.type !== 'omapi') throw error;
+      if (device.type !== 'ccid' && device.type !== 'omapi' && !(device instanceof ReaderDevice))
+        throw error;
+      if (device instanceof ReaderDevice) device.description = 'Unable to read the eUICC';
       // One unavailable card must not hide the other readers.
       await adapter.disconnect();
       device.available = false;

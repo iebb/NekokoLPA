@@ -19,6 +19,19 @@
     {
       "layers" : [
         {
+          "glass" : false,
+          "image-name" : "legacy.png",
+          "name" : "Legacy"
+        }
+      ],
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0
+      }
+    },
+    {
+      "layers" : [
+        {
           "blend-mode" : "normal",
           "fill" : "none",
           "glass" : true,

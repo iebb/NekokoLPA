@@ -2,6 +2,7 @@ import {Dispatch} from '@reduxjs/toolkit';
 import {Device} from 'react-native-ble-plx';
 
 import {Adapters, ConnectedBluetoothDevices} from '@/lpa/adapters/registry';
+import {ReaderDevice, setReaderPassword} from '@/lpa/adapters/ble/ReaderDevice';
 import {setupDevices} from '@/lpa/deviceManager';
 
 /** Device id as the adapter registry keys it. */
@@ -35,6 +36,7 @@ export async function disconnectDevice(bleId: string, dispatch: Dispatch): Promi
 
   const index = ConnectedBluetoothDevices.findIndex(d => d.id === bleId);
   if (index >= 0) {
+    setReaderPassword(ConnectedBluetoothDevices[index], '');
     ConnectedBluetoothDevices.splice(index, 1);
   }
 
@@ -54,7 +56,9 @@ export async function reconnectDevice(bleId: string, dispatch: Dispatch): Promis
   if (!adapter) {
     return false;
   }
+  if (adapter.isLocked) return false;
+  if (adapter.device instanceof ReaderDevice) adapter.connected = false;
   const ok = await adapter.device.reconnect();
   await setupDevices(dispatch);
-  return ok;
+  return ok && adapter.device.available;
 }

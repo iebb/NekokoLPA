@@ -3,6 +3,7 @@
  * imports, so it runs under babel-jest without the react-native preset.
  */
 module.exports = {
+  transformIgnorePatterns: ['/node_modules/(?!asmcrypto.js/)'],
   testEnvironment: 'node',
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json'],
   moduleNameMapper: {

@@ -1,3 +1,4 @@
+import {Platform} from 'react-native';
 import LogoImage from '@/assets/images/logo.png';
 import runtimeConfig from '@/assets/config.json';
 import {version} from '../../../package.json';
@@ -26,7 +27,8 @@ const config = runtimeConfig as RuntimeConfig;
 /** Semantic app version, single source of truth for anything user-facing. */
 export const AppVersion: string = version;
 
-export const AppTitle = config.appTitle;
+export const AppTitle =
+  Platform.OS === 'ios' && config.flavor === 'store' ? 'NLPA Legacy' : config.appTitle;
 export const AppLogo = LogoImage;
 export const AppBuyLink = config.buyLink;
 export const AppBuyLinkEsimData = config.buyLinkEsimData;
